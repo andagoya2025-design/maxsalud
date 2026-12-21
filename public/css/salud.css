@@ -110,3 +110,10 @@ body.ms-abierto #msCol{flex-direction:row;align-items:center}
 body.ms-abierto #msCol #msEstado{width:170px}
 body.ms-abierto #msCol #msEstado button{min-height:36px}
 body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
+/* 1.9 · aro de color alrededor de Max en vez del cuadro */
+#msMax{position:relative;border-radius:999px}
+#msMax.oye,#msMax.habla{outline:3px solid #16a34a;outline-offset:2px;background:rgba(22,163,74,.10)}
+#msMax.habla{outline-color:#d97706;background:rgba(217,119,6,.10)}
+#msMax.oye{animation:msOye 1.4s ease-in-out infinite}
+@keyframes msOye{50%{outline-offset:7px}}
+@media (prefers-reduced-motion:reduce){#msMax.oye{animation:none}}
