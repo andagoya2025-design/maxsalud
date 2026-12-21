@@ -1215,7 +1215,7 @@
     else if (a === 'ics') { var r = S.rec.find(function (z) { return z.id === x; }); if (r) ics(r); }
     else if (a === 'deshacer' || a === 'borrar') { S.rec = S.rec.filter(function (z) { return z.id !== x; }); guardar(); nube('rec', 'borrar', { id: x }); pintarHoy(); decir('🗑️ Borrado.'); }
     else if (a === 'borrar-nota') { S.notas = S.notas.filter(function (z) { return z.id !== x; }); guardar(); nube('nota', 'borrar', { id: x }); decir('🗑️ Nota borrada.'); }
-    else if (a === 'med-tomada') { window.MaxSalud.marcar(S, x); guardar(); pintarHoy(); decir('✅ Anotado: tomada.'); }
+    else if (a === 'med-tomada') { window.MaxSalud.marcar(S, x); guardar(); pintarHoy(); window.MaxSalud.pintar(); decir('✅ Anotado: tomada.'); }
     else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && r2.rep && tipoDe(r2.texto) && tipoDe(r2.texto)[0] === 'med') marcarTomada(r2.id); if (r2 && !r2.rep) { r2.hecho = true; guardar(); nube('rec', 'guardar', r2); ponerDeshacer(function () { r2.hecho = false; guardar(); nube('rec', 'guardar', r2); }); pintarHoy(); } chispa(); decir('👏 ¡Bien hecho!'); }
     else if (a === 'pasar-prueba') pasarPrueba(true);
     else if (a === 'no-pasar') pasarPrueba(false);

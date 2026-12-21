@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Max Salud · Pantalla del médico (simulación)</title>
+<link rel="stylesheet" href="css/salud.css?v=1.1.0">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#12302d}
+.top{padding:14px 16px}.top b{font-size:17px}.top small{display:block}
+main{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+label{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+input,select{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #cfe5e1;border-radius:12px;padding:0 10px;font:inherit;background:#fff}
+fieldset{border:1px solid #cfe5e1;border-radius:16px;background:#fff;margin:12px 0;padding:10px 12px;min-width:0}
+legend{font-weight:800;padding:0 6px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dos>*{min-width:0}
+button,.boton{display:block;box-sizing:border-box;width:100%;min-height:46px;margin-top:10px;border-radius:999px;border:1px solid #cfe5e1;background:#fff;font:inherit;font-weight:700;color:#12302d;text-align:center;text-decoration:none;line-height:44px;cursor:pointer}
+.btn{border:0}
+#salida{text-align:center}#salida svg{width:100%;max-width:420px;height:auto;background:#fff}
+.err{color:#a3261b;font-weight:700}
+</style></head>
+<body>
+<header class="top"><b>🩺 Pantalla del médico</b><small>Simulación de IASYN 2 · receta de prueba sin firma</small></header>
+<main>
+<p class="ms-aviso">⚠️ Es una prueba: usa datos inventados. No escribas datos de pacientes reales. Aquí no se guarda nada.</p>
+<button type="button" id="ejemplo">✨ Llenar un ejemplo</button>
+<form id="f" autocomplete="off" novalidate>
+<label for="cons">Consultorio</label><input id="cons" maxlength="60">
+<label for="med">Médico</label><input id="med" maxlength="60">
+<label for="pac">Paciente</label><input id="pac" maxlength="60">
+<div id="meds"></div>
+<button type="button" id="otra">➕ Otra medicina</button>
+<p class="err" id="err" hidden></p>
+<button type="submit" class="btn">Crear receta y QR</button>
+</form>
+<section id="salida" hidden></section>
+</main>
+<script src="js/fechas.js?v=1.1.0"></script>
+<script src="js/salud.js?v=1.1.0"></script>
+<script src="js/qr-lib.js?v=1.1.0"></script>
+<script src="js/medico.js?v=1.1.0"></script>
+</body></html>
