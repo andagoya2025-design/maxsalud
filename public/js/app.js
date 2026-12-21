@@ -130,7 +130,7 @@
     var asis = $('#cAsis').value.trim() || 'Max', nom = $('#cNom').value.trim(), lev = $('#cLev').value || '06:00', ent = $('#cEnt').value, sal = $('#cSal').value;
     if (!nom) { aviso('Escribe cómo te llamo'); $('#cNom').focus(); return; }
     if (enAjustes) { guardarAjustes({ asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: $('#cLev').value, entra: ent, sale: sal, color: colorSel, voz: generoVoz, whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }); return; }
-    if (!$('#cAcepto').checked) { aviso('Para empezar marca el consentimiento de datos de salud'); return; }
+    if (!$('#cAcepto').checked) { aviso('Para empezar, marque el consentimiento de datos de salud'); return; }
     S = { v: 1, cfg: { asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: lev, entra: ent, sale: sal, color: colorSel, voz: generoVoz, creado: Date.now(), whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }, rec: [], notas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
     MOD.asegurar(S); S.consentimiento = { version: window.MaxSalud.CONSENTIMIENTO, fecha: new Date().toISOString() }; S.entrevista = 'no'; guardar();
     VOZ.genero(generoVoz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = generoVoz === 'no';
@@ -1148,7 +1148,7 @@
       if (dif >= 0 && dif <= 10) { S.avisados[k] = 1; S.stats.avisos++; guardar();
         decir(x.r.cumple ? '🎂 <b>' + esc(S.cfg.nombre) + ', hoy es el ' + esc(sinEmoji(x.r.texto).replace(/^Cumpleaños/, 'cumpleaños')) + '.</b>' : '⏰ <b>' + esc(S.cfg.nombre) + ', es hora de:</b> ' + esc(x.r.texto), null, x.r.med ? [['✅ Ya la tomé', 'med-tomada', null, x.r.id]] : x.r.cumple ? EXT.botonesAviso(x.r) : x.r.rutina || x.r.clase || x.r.cumpleV ? null : x.r.mod ? (x.r.accion === 'pagado' ? [['✅ Ya pagué', 'mod-pagado', null, x.r.item]] : x.r.accion === 'hecho' ? [['✅ Hecho', 'mod-hecho', null, x.r.modulo + '|' + x.r.hist]] : [['🗂️ Ver', 'mod-abrir', null, x.r.modulo]]) : [['✅ Listo', 'hecho', null, x.r.id], ['⏰ En 10 min', 'posponer', null, x.r.id]]); if (!x.r.cumple && !x.r.rutina && !x.r.mod && !x.r.cumpleV) ultimoAviso = { id: x.r.id, t: Date.now() };
         var silN = (vista().silencio && (ahora.getHours() >= 22 || ahora.getHours() < 6)) || (MNT && MNT.dnd()); /* 1.10.0 · no molestar */ /* 1.8.0 · silencio de noche */
-        if (!silN) VOZ.hablar(S.cfg.nombre + ', ' + (x.r.cumple ? 'hoy es el ' : x.r.mod ? '' : 'es hora de: ') + x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '')); saludar();
+        if (!silN && !(x.r.med && window.MaxSalud)) VOZ.hablar(S.cfg.nombre + ', ' + (x.r.cumple ? 'hoy es el ' : x.r.mod ? '' : 'es hora de: ') + x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '')); saludar();
         try { if (!silN && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300]); } catch (e) {}
         try { if (window.Notification && Notification.permission === 'granted') new Notification(A() + ' · ' + x.r.texto, { body: 'Es hora 🙂', icon: 'icono-192.png' }); } catch (e) {} } });
     try { insistir(ahora, hoyK); } catch (e) {} /* 2.5 */

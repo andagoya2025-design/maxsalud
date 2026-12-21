@@ -14,7 +14,7 @@ body{background:#e8f1f0}
 .doc{max-width:640px;margin:0 auto;padding:20px 16px;background:#fff}
 #menu .ms-no,#menu .menuTabla,#tarjetas,#cont,.chipMc,#chipUso,#chips button[data-poner="Anota "]~button,#chips button[data-q="cuanto gaste esta semana"]{display:none!important}
 /* 1.1 · inicio enfocado solo en la receta */
-#app>:not(header):not(#menu):not(#msInicio):not(#nuevaVer):not(#msFlota){display:none!important}
+#app>:not(header):not(#menu):not(#msInicio):not(#nuevaVer):not(#msFlota):not(#msEstado){display:none!important}
 #hablarBtn,#pjCrear,#menu [data-m=ensenado],#menu [data-m=ayuda],#menu [data-m=noent],#menu [data-m=silencio],#menu [data-m=registro]{display:none!important}
 .ms-inicio{padding:14px 14px 28px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .ms-inicio>*{flex:none}
@@ -67,3 +67,8 @@ body{background:#e8f1f0}
 .ms-toca .btn2[data-luego]{width:100%;margin-top:8px}
 #ms .ms-gcal{display:block;box-sizing:border-box;width:100%;text-align:center;text-decoration:none;padding:12px;margin:6px 0;overflow-wrap:anywhere}
 #ms .ms-ya input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;margin:0;border:0;box-shadow:none}
+/* 1.6 · estado de la conversación */
+#msEstado{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:60;display:flex;gap:8px;align-items:center;justify-content:space-between;border-radius:14px;padding:8px 8px 8px 14px;font-weight:700;font-size:14px;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.2);max-width:520px;margin:0 auto}
+#msEstado[hidden]{display:none}
+#msEstado.e-oye{background:#15803d}#msEstado.e-habla{background:#a16207}#msEstado.e-pausa{background:#57606a}
+#msEstado button{flex:none;border:0;background:#fff;color:#111;border-radius:999px;padding:10px 14px;font-weight:700;min-height:44px;cursor:pointer}
