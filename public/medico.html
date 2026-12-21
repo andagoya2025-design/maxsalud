@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Max Salud · Pantalla del médico (simulación)</title>
-<link rel="stylesheet" href="css/salud.css?v=1.10.0">
+<link rel="stylesheet" href="css/salud.css?v=1.11.0">
 <style>
 body{margin:0;font-family:system-ui,sans-serif;color:#12302d}
 .top{padding:14px 16px}.top b{font-size:17px}.top small{display:block}
@@ -14,9 +14,11 @@ button,.boton{display:block;box-sizing:border-box;width:100%;min-height:46px;mar
 .btn{border:0}
 #salida{text-align:center}#salida svg{width:100%;max-width:420px;height:auto;background:#fff}
 .err{color:#a3261b;font-weight:700}
+.acepta{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0}.acepta input{width:22px;min-height:22px;flex:none}
+.clave{font-size:36px;font-weight:800;letter-spacing:4px;margin:6px 0}
 </style></head>
 <body>
-<header class="top"><b>🩺 Pantalla del médico</b><small>Simulación de IASYN 2 · receta de prueba sin firma</small></header>
+<header class="top"><b>🩺 Pantalla del médico</b><small>Simulación de IASYN 2 · receta de prueba</small></header>
 <main>
 <p class="ms-aviso">⚠️ Es una prueba: usa datos inventados. No escribas datos de pacientes reales. Aquí no se guarda nada.</p>
 <button type="button" id="ejemplo">✨ Llenar un ejemplo</button>
@@ -26,13 +28,15 @@ button,.boton{display:block;box-sizing:border-box;width:100%;min-height:46px;mar
 <label for="pac">Paciente</label><input id="pac" maxlength="60">
 <div id="meds"></div>
 <button type="button" id="otra">➕ Otra medicina</button>
+<label class="acepta"><input type="checkbox" id="acepta"> <span>El paciente acepta recibir su receta en el celular para usarla en Max Salud. Sabe que puede negarse sin que cambie su atención.</span></label>
 <p class="err" id="err" hidden></p>
-<button type="submit" class="btn">Crear receta y QR</button>
+<button type="submit" class="btn">Crear QR y código</button>
 </form>
 <section id="salida" hidden></section>
 </main>
-<script src="js/fechas.js?v=1.10.0"></script>
-<script src="js/salud.js?v=1.10.0"></script>
-<script src="js/qr-lib.js?v=1.10.0"></script>
-<script src="js/medico.js?v=1.10.0"></script>
+<script src="js/fechas.js?v=1.11.0"></script>
+<script src="js/candado.js?v=1.11.0"></script>
+<script src="js/salud.js?v=1.11.0"></script>
+<script src="js/qr-lib.js?v=1.11.0"></script>
+<script src="js/medico.js?v=1.11.0"></script>
 </body></html>

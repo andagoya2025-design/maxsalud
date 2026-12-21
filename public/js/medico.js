@@ -23,6 +23,7 @@
     fila({ n: 'Omeprazol 20 mg', d: '1 cápsula', f: '1', h: '07:00', t: 7, i: 'En ayunas' });
   };
   function b64(t) { var u = new TextEncoder().encode(t), s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  var rid = '', rpac = null, DIAS_ENLACE = 7;
   $('#f').onsubmit = function (e) {
     e.preventDefault(); var hoy = F.iso(new Date()), falta = '';
     var meds = [].map.call(document.querySelectorAll('#meds fieldset'), function (f) {
@@ -30,18 +31,27 @@
       if (!(+v('t') >= 1)) falta = 'Pon cuántos días son ' + (v('n') || 'la medicina') + '.';
       return { n: v('n'), d: v('d'), horas: v('h').split(/[,;\s]+/).filter(Boolean).map(function (h) { return /^\d:/.test(h) ? '0' + h : h; }), dias: +v('t'), ind: v('i') };
     }).filter(function (m) { return m.n || m.d; });
-    var cod = b64(JSON.stringify({ v: 1, tipo: 'receta-inteligente', paciente: $('#pac').value.trim(), medico: $('#med').value.trim(), consultorio: $('#cons').value.trim(), fecha: hoy, meds: meds }));
+    /* mismo paciente en la misma pantalla = corrección de la misma receta */
+    var pac = $('#pac').value.trim(); if (pac !== rpac) { rpac = pac; rid = 'r' + Date.now().toString(36) + window.MaxCandado.codigo(); }
+    var fin = new Date(); fin.setDate(fin.getDate() + DIAS_ENLACE);
+    var receta = { v: 1, tipo: 'receta-inteligente', id: rid, vence: F.iso(fin), paciente: pac, medico: $('#med').value.trim(), consultorio: $('#cons').value.trim(), fecha: hoy, meds: meds };
+    var cod = b64(JSON.stringify(receta));
     var x = meds.length ? window.MaxSalud.leerReceta(cod) : { error: 'Agrega al menos una medicina.' };
-    var error = falta || x.error || '';
-    var url = new URL('./', location.href).href + '#receta=' + cod, qr;
+    var error = falta || x.error || (!$('#acepta').checked ? 'Marque que el paciente acepta.' : '');
+    $('#err').textContent = error; $('#err').hidden = !error; if (error) { $('#salida').hidden = true; return; }
+    var clave = window.MaxCandado.codigo();
+    window.MaxCandado.cerrar(receta, clave).then(function (cifrado) { mostrar(new URL('./', location.href).href + '#segura=' + cifrado, clave, fin); });
+  };
+  function mostrar(url, clave, fin) {
+    var error = '', qr;
     if (!error) try { qr = window.qrcode(0, 'L'); qr.addData(url); qr.make(); } catch (z) { error = 'La receta es muy larga para un QR. Quita indicaciones o medicinas.'; }
     $('#err').textContent = error; $('#err').hidden = !error; $('#salida').hidden = !!error; if (error) return;
-    $('#salida').innerHTML = '<h2>Receta lista</h2>' + qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true })
-      + '<p>El paciente escanea este código con la cámara.</p><a class="boton btn" id="wa" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a><button type="button" id="copiar">📋 Copiar enlace</button><a class="boton" id="ver" target="_blank" rel="noopener">👁️ Ver como paciente</a>';
-    $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Tu receta para Max Salud (prueba): ' + url);
+    $('#salida').innerHTML = '<h2>Receta lista</h2><p>Código para el paciente. Dígaselo en persona:</p><p class="clave">' + clave.slice(0, 3) + ' ' + clave.slice(3) + '</p>' + qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true })
+      + '<p>El paciente escanea el QR y escribe el código. El enlace vence el ' + fin.getDate() + ' de ' + F.MESES[fin.getMonth()] + '.</p><a class="boton btn" id="wa" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a><button type="button" id="copiar">📋 Copiar enlace</button><a class="boton" id="ver" target="_blank" rel="noopener">👁️ Ver como paciente</a>';
+    $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Su receta para Max Salud (prueba). Le pedirá el código que le dio su médico: ' + url);
     $('#ver').href = url;
     $('#copiar').onclick = function () { var b = this; navigator.clipboard.writeText(url).then(function () { b.textContent = '✅ Copiado'; }, function () { window.prompt('Copia el enlace:', url); }); };
     $('#salida').scrollIntoView({ behavior: 'smooth' });
-  };
+  }
   fila();
 })();
