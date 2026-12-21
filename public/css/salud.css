@@ -66,3 +66,4 @@ body{background:#e8f1f0}
 .ms-rutina{background:#eef8f6;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.ms-rutina b{width:100%}.ms-rutina label{font-size:13px}
 .ms-toca .btn2[data-luego]{width:100%;margin-top:8px}
 #ms .ms-gcal{display:block;box-sizing:border-box;width:100%;text-align:center;text-decoration:none;padding:12px;margin:6px 0;overflow-wrap:anywhere}
+#ms .ms-ya input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;margin:0;border:0;box-shadow:none}
