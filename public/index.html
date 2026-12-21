@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asistente Personal · Prueba gratis · IASYN</title>
+<meta name="description" content="Tu asistente personal: te recuerda tus cosas, anota lo que le digas y te dice lo que tienes cada día. Pruébalo gratis 3 días.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d1a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi asistente">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="css/app.css?v=3.8.2">
+</head>
+<body>
+<div id="dentroApp" class="dentro" hidden>📱 Para hablarme e instalarme, ábreme en <b>Chrome</b> o <b>Safari</b> (menú ⋮ o ··· › «Abrir en el navegador»). <button type="button" id="copiarEnlace">Copiar enlace</button></div>
+
+<!-- 1 · CREAR -->
+<main id="crear" class="pantalla" hidden>
+  <header class="top"><div class="av">✨</div><div><b id="crearTit">Crea tu asistente</b><small id="crearSub">Prueba gratis 3 días · sin tarjeta</small></div></header>
+  <div class="crear-grid">
+    <div class="pj-crear" id="pjCrear"></div>
+    <form id="fCrear" class="form" autocomplete="off">
+      <label for="cAsis">¿Cómo se llama tu asistente?</label>
+      <input id="cAsis" maxlength="20" value="Max">
+      <label for="cNom">¿Cómo te llamo a ti?</label>
+      <input id="cNom" maxlength="24" placeholder="Tu nombre o apodo" autocapitalize="words">
+      <div class="dos">
+        <div><label for="cLev">¿A qué hora te levantas?</label><input id="cLev" type="time" value="06:00"></div>
+        <div><label for="cEnt">Entras a trabajar</label><input id="cEnt" type="time" value="08:00"></div>
+      </div>
+      <div class="dos">
+        <div><label for="cSal">Sales del trabajo</label><input id="cSal" type="time" value="17:00"></div>
+        <div></div>
+      </div>
+      <label>Color del saco</label>
+      <div class="colores" id="colores">
+        <button type="button" data-c="#1f2a44" style="background:#1f2a44" aria-label="Azul marino"></button>
+        <button type="button" data-c="#3a3f47" style="background:#3a3f47" aria-label="Gris"></button>
+        <button type="button" data-c="#6b4f2e" style="background:#6b4f2e" aria-label="Café"></button>
+        <button type="button" data-c="#7a1f3d" style="background:#7a1f3d" aria-label="Vino"></button>
+        <button type="button" data-c="#1f5a46" style="background:#1f5a46" aria-label="Verde"></button>
+        <button type="button" data-c="#111216" style="background:#111216" aria-label="Negro"></button>
+      </div>
+      <label>Voz</label>
+      <div class="chips" id="voces"><button type="button" data-v="hombre">🔊 Voz de hombre</button><button type="button" data-v="mujer">🔊 Voz de mujer</button><button type="button" data-v="no">🔇 Sin voz</button></div>
+      <p class="nota" id="vozNota">Toca una para oírla. Si tu teléfono tiene una sola voz en español, se oirá parecida y solo cambia el tono.</p>
+      <label for="cWa">Tu WhatsApp <span class="op">(opcional, para ayudarte)</span></label>
+      <input id="cWa" type="tel" inputmode="tel" maxlength="15" placeholder="09…">
+      <label class="check"><input type="checkbox" id="cAcepto"><span>Acepto el <a href="https://iasyndigital.fyi/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>. En la prueba, mis datos se guardan solo en este teléfono.</span></label>
+      <button class="btn" type="submit" id="cGuardar">Crear mi asistente ✨</button>
+      <button class="btn2" type="button" id="cCancelar" hidden>Cancelar</button>
+    </form>
+  </div>
+</main>
+
+<!-- 1b · ENTRAR (modo Drive: la clave se pide una vez en cada teléfono) -->
+<main id="entrar" class="pantalla" hidden>
+  <header class="top"><div class="av">🔑</div><div><b>Entra a tu asistente</b><small>Tus datos están en tu Google Drive</small></div></header>
+  <div class="crear-grid">
+    <div class="pj-crear" id="pjEntrar"></div>
+    <form id="fEntrar" class="form" autocomplete="off">
+      <p id="eMsg" class="nota">Escribe la clave que elegiste al instalar. Se pide una sola vez en cada teléfono.</p>
+      <label for="eClave">Tu clave</label>
+      <input id="eClave" type="password" autocomplete="current-password">
+      <button class="btn" type="submit" id="eBtn">Entrar ➜</button>
+      <p id="eErr" class="eErr" hidden></p>
+      <details class="olvide"><summary>¿Olvidaste tu clave?</summary>Abre tu hoja «ASISTENTE-PERSONAL» en Google Drive › menú <b>🤖 ASISTENTE PERSONAL</b> › <b>🔑 Poner una clave nueva</b>.</details>
+      <p class="eAlt"><a href="instalar.html" id="eInstalar">¿Todavía no lo instalas? Abre el instalador</a></p>
+    </form>
+  </div>
+</main>
+
+<!-- 2 · ASISTENTE -->
+<main id="app" class="pantalla" hidden>
+  <header class="top"><div class="av"><span>🙂</span></div><div class="tt"><b id="tNombre">Max</b><small id="tSub">Tu asistente</small></div>
+    <button type="button" class="ayudaBtn" id="hablarBtn" aria-label="Cómo hablarme">?</button>
+    <button type="button" class="menuBtn" id="menuBtn" aria-label="Menú">⋮</button>
+    <div id="franjaPrueba" class="franja-prueba" hidden><span class="fp-t">🎙️ <b>Modo prueba</b> · nada se guarda</span><span class="fp-b"><button type="button" id="qReset" title="Empezar de nuevo" aria-label="Empezar de nuevo">↺</button><a id="qMax" class="fp-oro" href="#">Quiero mi Max</a></span></div><div id="licAviso" class="franja-prueba lic-aviso" hidden></div></header>
+  <button type="button" id="nuevaVer" class="nueva-ver" hidden>✨ Hay una versión nueva de Max · <b>Actualizar</b></button>
+  <nav id="menu" class="menu" hidden>
+    <button data-m="miscosas">🗂️ Mis cosas (servicios, carro, estudios, trabajo)</button>
+    <button data-m="pregunta">🎙️ Que me haga preguntas</button>
+    <button data-m="ensenado">🧠 Lo que le enseñé</button>
+    <button data-m="ayuda">❓ Qué puedo pedirle</button>
+    <button data-m="ajustes">⚙️ Cambiar mis datos y rutina</button>
+    <button data-m="letra">🔠 Letra grande</button>
+    <button data-m="noche">🌙 Modo noche</button>
+    <button data-m="noent">🤔 Frases que no entendí</button>
+    <button data-m="uso">🧭 Para qué me usas</button>
+    <button data-m="silencio">🤫 Silencio de noche (10 pm–6 am)</button>
+    <button data-m="avisos">🔔 Avisarme con notificación</button>
+    <button data-m="instalar">📲 Instalar en mi teléfono</button>
+    <button data-m="notas">⬇️ Descargar mis datos</button>
+    <button data-m="docs">📄 Documentos y tablas</button>
+    <button data-m="excel">📊 Descargar en Excel</button>
+    <button data-m="quedarme">⭐ Quiero quedarme con él</button>
+    <button data-m="enlace" hidden>🔗 Usarlo en otro teléfono</button>
+    <button data-m="clave" hidden>🔑 Cambiar mi clave</button>
+    <button data-m="registro">🔧 Ver registro del micrófono</button>
+    <button data-m="borrar">🗑️ Borrar mis datos</button>
+    <button data-m="salir" hidden>🚪 Cerrar sesión en este teléfono</button>
+  </nav>
+  <section class="escena">
+    <div class="pj-app" id="pjApp"></div>
+    <div class="hoy"><div class="hoyCab"><div class="hoyTit" id="hoyTit">Hoy</div><div class="hoyTabs" id="hoyTabs" role="tablist"><button type="button" data-t="hoy" class="on">Hoy</button><button type="button" data-t="man">Mañana</button><button type="button" data-t="sem">Semana</button></div></div><div class="hoyProg" id="hoyProg" hidden><i></i><span></span></div><ul id="hoyLista"></ul></div>
+  </section>
+  <nav id="cont" class="cont" aria-label="Tu día en números"></nav>
+  <nav id="tarjetas" class="tarjetas" aria-label="Mis cosas"></nav>
+  <section id="chat" class="chat" aria-live="polite"></section>
+  <div id="estado" class="estado" hidden></div>
+  <div class="chips" id="chips">
+    <button type="button" class="chipVoz" id="vozOff" hidden>🔇 Voz apagada · Activar</button>
+    <button type="button" class="chipMc">🗂️ Mis cosas</button>
+    <button type="button" id="chipHora">¿Qué tengo hoy?</button>
+    <button type="button">¿Qué viene?</button>
+    <button type="button" id="chipUso" data-q="cuanto gaste esta semana">💵 Mis gastos</button>
+    <button type="button">🛒 Mi lista</button>
+    <button type="button" data-poner="Recuérdame ">Recuérdame…</button>
+    <button type="button" data-poner="Anota ">Anota…</button>
+    <button type="button">Mis notas</button>
+    <button type="button">¿Qué tengo mañana?</button>
+  </div>
+  <form id="fEsc" class="esc">
+    <input id="entrada" autocomplete="off" enterkeyhint="send" placeholder="Escríbele a tu asistente…">
+    <button type="button" id="mic" class="mic" aria-label="Hablar">🎤</button>
+    <button type="submit" class="env" aria-label="Enviar">➤</button>
+  </form>
+  <p class="tip">🤖 Soy un asistente automático, no una persona · 🎙️ Toca 🎤 o usa el micrófono de tu teclado · <span id="ver"></span></p>
+  <pre id="dep" class="dep" hidden></pre>
+</main>
+
+<!-- 3 · DÍA 3 -->
+<div id="dia3" class="dia3" hidden>
+  <div class="d3caja">
+    <div class="d3top"><div class="pj-d3" id="pjD3"></div><p id="d3Txt"></p></div>
+    <div class="cinta">Elige tu nivel</div>
+    <div id="niveles">
+      <button type="button" class="niv on" data-n="Licencia 1 año"><b>Licencia 1 año <i>$ —</i></b><span>Todo incluido y te lo dejamos instalado: voz que habla y escucha · rutina diaria · recordatorios que se repiten · gastos, listas y cumpleaños · avisos en tu Google Calendar · personaje y colores a tu gusto</span></button>
+    </div>
+    <p class="nota">✔ Lo que anotaste en la prueba pasa solo a tu asistente · un solo pago por año · sin mensualidades</p>
+    <button type="button" class="btn" id="btnQuiero">Quiero a mi asistente · 1 año 🛒</button>
+    <button type="button" class="btn2" id="btnWa">💬 Preguntar por WhatsApp</button>
+    <div class="d3pie"><button type="button" id="btnD3Datos">⬇️ Descargar mis datos</button><button type="button" id="btnD3Cerrar">Cerrar</button></div>
+  </div>
+</div>
+<!-- ventanita: cambiar clave / borrar todo -->
+<div id="panel" class="dia3" hidden>
+  <div class="d3caja"><div class="pTop"><b id="pTit"></b><button type="button" id="pCerrar" aria-label="Cerrar">✕</button></div>
+    <form id="pForm" class="form" autocomplete="off"></form></div>
+</div>
+<!-- 1.2 · MIS COSAS (módulos con historial) -->
+<div id="mc" class="mc" hidden>
+  <div class="mcCaja">
+    <div class="mcTop"><b>🗂️ Mis cosas</b><button type="button" id="mcCerrar" aria-label="Cerrar">✕</button></div>
+    <div class="mcTabs" id="mcTabs"></div>
+    <div class="mcCuerpo" id="mcCuerpo"></div>
+  </div>
+</div>
+<div id="mf" class="dia3 mf" hidden>
+  <div class="d3caja"><div class="pTop"><b id="mfTit"></b><button type="button" id="mfCerrar" aria-label="Cerrar">✕</button></div>
+    <form id="mfForm" class="form" autocomplete="off" novalidate></form></div>
+</div>
+<!-- 1.3.1 · Cómo hablarme -->
+<div id="hablar" class="hablar" hidden>
+  <div class="hoja" role="dialog" aria-labelledby="hablarTit">
+    <div class="tirador"></div>
+    <h3 id="hablarTit">🎙️ Cómo hablarme</h3>
+    <div class="lin"><span>Empezar a hablar</span><b>toca 🎤</b></div>
+    <div class="lin"><span>Pararme</span><b>⏹ · «gracias» · «chao» · «para»</b></div>
+    <div class="lin"><span>Callar mi voz</span><b>«cállate»</b></div>
+    <div class="lin"><span>Volver a hablar</span><b>«activa la voz»</b></div>
+    <div class="lin"><span>Recordar</span><b>«recuérdame…»</b></div>
+    <div class="lin"><span>Cambiar la hora</span><b>«cámbialo a las 5»</b></div>
+    <div class="lin"><span>Tu agenda</span><b>«¿qué tengo hoy?»</b></div>
+    <div class="lin"><span>Gastos</span><b>«gasté 5 en almuerzo»</b></div>
+    <div class="lin"><span>Lista</span><b>«agrega leche a la lista»</b></div>
+    <div class="lin"><span>Cumpleaños</span><b>«el cumpleaños de Ana es el 15 de junio»</b></div>
+    <div class="lin"><span>Resumen</span><b>«resumen de la semana»</b></div>
+    <p class="hTip">👉 En «Hoy», desliza una tarea a la <b>derecha</b> = ✅ hecha · a la <b>izquierda</b> = ⏭️ mañana.</p>
+    <button type="button" class="btn" id="hablarOk">Entendido 👍</button>
+  </div>
+</div>
+<div id="aviso" class="aviso" role="status"></div>
+
+<script src="js/config.js?v=3.8.2"></script>
+<script src="js/motor.js?v=3.8.2"></script>
+<script src="js/base.js?v=3.8.2"></script>
+<script src="js/fechas.js?v=3.8.2"></script>
+<script src="js/voz.js?v=3.8.2"></script>
+<script src="js/personaje.js?v=3.8.2"></script>
+<script src="js/nube.js?v=3.8.2"></script>
+<script src="js/modulos.js?v=3.8.2"></script>
+<script src="js/mis-cosas.js?v=3.8.2"></script>
+<script src="js/entrevista.js?v=3.8.2"></script>
+<script src="js/extra.js?v=3.8.2"></script>
+<script src="js/mente.js?v=3.8.2"></script>
+<script src="js/docs.js?v=3.8.2"></script>
+<script src="js/app.js?v=3.8.2"></script>
+<script src="js/ojo.js?v=3.8.2"></script>
+</body>
+</html>

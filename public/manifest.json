@@ -1,0 +1,49 @@
+{
+  "name": "Mi asistente · IASYN",
+  "short_name": "Mi asistente",
+  "description": "Tu asistente personal: recordatorios, notas y tu día.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f1",
+  "theme_color": "#1d1a14",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuevo recordatorio",
+      "short_name": "Recordar",
+      "url": "./index.html?atajo=recordar",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mi día",
+      "short_name": "Mi día",
+      "url": "./index.html?atajo=dia",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
