@@ -247,7 +247,8 @@
   var turno = 0, contando = false, oyendo = false, ultimoRelato = [], marcadas = [];
   var pausado = false, charla = 0, claveAhora = '';
   /* estado siempre en letras: te escucho · Max habla · en pausa */
-  function estado(t, txt_) { var e = $('#msEstado'); if (!e) return; if (!t) { e.hidden = true; return; } e.hidden = false; e.className = 'e-' + t;
+  var tEst = null;
+  function estado(t, txt_) { var e = $('#msEstado'); if (!e) return; clearTimeout(tEst); if (t === 'pausa') tEst = setTimeout(function () { e.hidden = true; }, 8000); /* no tapa el menú */ if (!t) { e.hidden = true; return; } e.hidden = false; e.className = 'e-' + t;
     e.innerHTML = '<span>' + esc(txt_) + '</span>' + (t === 'pausa' ? '<button type="button" data-habla>🎤 Hablar</button>' : '<button type="button" data-parar>⏹ Parar</button>'); }
   function decirPartes(P, luego) {
     var v = g.AsisVoz, mio = ++turno, i = 0; contando = true; botonOir(); if (P.length) estado('habla', '🗣️ Max le responde…');
