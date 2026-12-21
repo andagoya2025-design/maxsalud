@@ -265,7 +265,7 @@
   var SVGMIC = '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.92V20H9.5a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H13v-2.58A6 6 0 0 0 18 11.5z"/></svg>';
 
   /* ---------- 3.8.1 · membrete (tu nombre o negocio arriba del documento) ---------- */
-  var MBK = 'asis_membrete', MB = null;
+  var MBK = 'maxsalud_membrete', MB = null;
   function mbLeer() { try { return JSON.parse(localStorage.getItem(MBK) || 'null'); } catch (e) { return null; } }
   function mbGuardar(m) { try { if (m) localStorage.setItem(MBK, JSON.stringify(m)); else localStorage.removeItem(MBK); } catch (e) {} }
   function mbHay(m) { return !!(m && (m.n || m.r || m.t || m.d || m.logo)); }

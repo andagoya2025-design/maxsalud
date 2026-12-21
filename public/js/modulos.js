@@ -89,7 +89,7 @@
   var ORDEN = ['servicios', 'vehiculo', 'academico', 'trabajo'];
   var PEND = { academico: ['prueba', 'examen', 'tarea', 'proyecto', 'exposicion'], trabajo: ['pendiente', 'reunion', 'entrega'] };
   /* 2.5 · en EE. UU. el carro tiene registro e inspección (no matrícula de Ecuador) */
-  function enEEUU() { try { var o = localStorage.getItem('asis_pais'), z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return o ? o === 'US' : /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|Puerto_Rico)|Pacific\/Honolulu)/.test(z); } catch (e) { return false; } }
+  function enEEUU() { try { var o = localStorage.getItem('maxsalud_pais'), z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return o ? o === 'US' : /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|Puerto_Rico)|Pacific\/Honolulu)/.test(z); } catch (e) { return false; } }
   try { if (enEEUU() && DEF.vehiculo) { (DEF.vehiculo.campos || []).forEach(function (c) { if (c.k === 'vence_matricula') { c.l = 'Vence el registro (registration)'; delete c.sug; } if (c.k === 'vence_soat') c.l = 'Vence el seguro del carro (aseguranza)'; });
     DEF.vehiculo.tipos.forEach(function (t) { if (t[0] === 'matricula') t[2] = 'Registro / inspección'; }); } } catch (e) {}
   function tipoDe(m, t) { var x = (DEF[m].tipos.filter(function (z) { return z[0] === t; })[0]) || DEF[m].tipos[DEF[m].tipos.length - 1]; return { k: x[0], i: x[1], l: x[2] }; }
@@ -184,7 +184,7 @@
   };
   /* matrícula (Ecuador): calendario general por el último dígito de la placa (cada ciudad puede variar) */
   var MAT_MES = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 0: 10 };
-  function sugerirMatricula(placa) { try { var o = localStorage.getItem('asis_pais'), z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if (o ? o === 'US' : /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|Puerto_Rico)|Pacific\/Honolulu)/.test(z)) return null; } catch (e) {} /* 2.5 · en EE. UU. no aplica el calendario de Ecuador */ var m = /(\d)$/.exec(String(placa || '')); if (!m) return null; var mes = MAT_MES[m[1]], h = hoy0(), a = h.getFullYear(); var d = new Date(a, mes, ultimoDia(a, mes)); if (d < h) d = new Date(a + 1, mes, ultimoDia(a + 1, mes)); return { fecha: iso(d), mes: MESES[mes], digito: m[1] }; }
+  function sugerirMatricula(placa) { try { var o = localStorage.getItem('maxsalud_pais'), z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if (o ? o === 'US' : /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|Puerto_Rico)|Pacific\/Honolulu)/.test(z)) return null; } catch (e) {} /* 2.5 · en EE. UU. no aplica el calendario de Ecuador */ var m = /(\d)$/.exec(String(placa || '')); if (!m) return null; var mes = MAT_MES[m[1]], h = hoy0(), a = h.getFullYear(); var d = new Date(a, mes, ultimoDia(a, mes)); if (d < h) d = new Date(a + 1, mes, ultimoDia(a + 1, mes)); return { fecha: iso(d), mes: MESES[mes], digito: m[1] }; }
 
   /* servicios: nombres que entiende */
   var SERV_ALIAS = [['Luz', ['luz', 'electricidad', 'energia', 'cnel', 'luz electrica', 'planilla de luz']], ['Agua', ['agua', 'interagua', 'emaap', 'epmaps', 'planilla de agua']],

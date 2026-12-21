@@ -6,7 +6,7 @@
    · Tiempo límite en cada llamada (no se queda colgado). Nunca guarda la clave, solo una sesión. */
 (function (g) {
   'use strict';
-  var CLAVE = 'iasyn_asistente_drive_v1', RE_ID = /^[A-Za-z0-9_-]{20,}$/;
+  var CLAVE = 'maxsalud_drive_v1', RE_ID = /^[A-Za-z0-9_-]{20,}$/;
   function urlDe(id) { return 'https://script.google.com/macros/s/' + id + '/exec'; }
   function idDe(url) { var m = /^https:\/\/script\.google(?:usercontent)?\.com\/macros\/s\/([A-Za-z0-9_-]{20,})\/exec\/?(?:\?.*)?$/.exec(String(url || '').trim()); return m ? m[1] : ''; }
   function equipo() {

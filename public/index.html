@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Asistente Personal · Prueba gratis · IASYN</title>
-<meta name="description" content="Tu asistente personal: te recuerda tus cosas, anota lo que le digas y te dice lo que tienes cada día. Pruébalo gratis 3 días.">
+<title>Max Salud · prueba</title>
+<meta name="description" content="Max Salud recuerda tus medicinas según tu receta. No receta ni diagnostica.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1d1a14">
+<meta name="theme-color" content="#0c4a4e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mi asistente">
+<meta name="apple-mobile-web-app-title" content="Max Salud">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
-<link rel="stylesheet" href="css/app.css?v=3.8.2">
+<link rel="stylesheet" href="css/app.css?v=1.0.0">
+<link rel="stylesheet" href="css/salud.css?v=1.0.0">
 </head>
 <body>
 <div id="dentroApp" class="dentro" hidden>📱 Para hablarme e instalarme, ábreme en <b>Chrome</b> o <b>Safari</b> (menú ⋮ o ··· › «Abrir en el navegador»). <button type="button" id="copiarEnlace">Copiar enlace</button></div>
 
 <!-- 1 · CREAR -->
 <main id="crear" class="pantalla" hidden>
-  <header class="top"><div class="av">✨</div><div><b id="crearTit">Crea tu asistente</b><small id="crearSub">Prueba gratis 3 días · sin tarjeta</small></div></header>
+  <header class="top"><div class="av">✨</div><div><b id="crearTit">Max Salud</b><small id="crearSub">Versión de prueba</small></div></header>
   <div class="crear-grid">
     <div class="pj-crear" id="pjCrear"></div>
     <form id="fCrear" class="form" autocomplete="off">
@@ -27,30 +28,14 @@
       <input id="cAsis" maxlength="20" value="Max">
       <label for="cNom">¿Cómo te llamo a ti?</label>
       <input id="cNom" maxlength="24" placeholder="Tu nombre o apodo" autocapitalize="words">
-      <div class="dos">
-        <div><label for="cLev">¿A qué hora te levantas?</label><input id="cLev" type="time" value="06:00"></div>
-        <div><label for="cEnt">Entras a trabajar</label><input id="cEnt" type="time" value="08:00"></div>
-      </div>
-      <div class="dos">
-        <div><label for="cSal">Sales del trabajo</label><input id="cSal" type="time" value="17:00"></div>
-        <div></div>
-      </div>
-      <label>Color del saco</label>
-      <div class="colores" id="colores">
-        <button type="button" data-c="#1f2a44" style="background:#1f2a44" aria-label="Azul marino"></button>
-        <button type="button" data-c="#3a3f47" style="background:#3a3f47" aria-label="Gris"></button>
-        <button type="button" data-c="#6b4f2e" style="background:#6b4f2e" aria-label="Café"></button>
-        <button type="button" data-c="#7a1f3d" style="background:#7a1f3d" aria-label="Vino"></button>
-        <button type="button" data-c="#1f5a46" style="background:#1f5a46" aria-label="Verde"></button>
-        <button type="button" data-c="#111216" style="background:#111216" aria-label="Negro"></button>
-      </div>
+      <div hidden><input id="cLev" type="time" value="06:00"><input id="cEnt" type="time" value="08:00"><input id="cSal" type="time" value="17:00"><div id="colores"></div></div>
       <label>Voz</label>
       <div class="chips" id="voces"><button type="button" data-v="hombre">🔊 Voz de hombre</button><button type="button" data-v="mujer">🔊 Voz de mujer</button><button type="button" data-v="no">🔇 Sin voz</button></div>
       <p class="nota" id="vozNota">Toca una para oírla. Si tu teléfono tiene una sola voz en español, se oirá parecida y solo cambia el tono.</p>
-      <label for="cWa">Tu WhatsApp <span class="op">(opcional, para ayudarte)</span></label>
-      <input id="cWa" type="tel" inputmode="tel" maxlength="15" placeholder="09…">
-      <label class="check"><input type="checkbox" id="cAcepto"><span>Acepto el <a href="https://iasyndigital.fyi/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>. En la prueba, mis datos se guardan solo en este teléfono.</span></label>
-      <button class="btn" type="submit" id="cGuardar">Crear mi asistente ✨</button>
+      <input id="cWa" type="hidden">
+      <p class="ms-aviso">⚠️ Max Salud <b>recuerda</b>: no receta, no cambia dosis y no diagnostica. No reemplaza la indicación de tu médico ni la alarma de tu teléfono. En una emergencia llama al 911.</p>
+      <label class="check"><input type="checkbox" id="cAcepto"><span>Doy mi consentimiento para que en este teléfono se guarden <b>mis datos de salud</b> (mis medicinas, horarios, tomas y lo que yo anote), solo para recordármelos. Leí el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+      <button class="btn" type="submit" id="cGuardar">Empezar ✨</button>
       <button class="btn2" type="button" id="cCancelar" hidden>Cancelar</button>
     </form>
   </div>
@@ -81,22 +66,23 @@
     <div id="franjaPrueba" class="franja-prueba" hidden><span class="fp-t">🎙️ <b>Modo prueba</b> · nada se guarda</span><span class="fp-b"><button type="button" id="qReset" title="Empezar de nuevo" aria-label="Empezar de nuevo">↺</button><a id="qMax" class="fp-oro" href="#">Quiero mi Max</a></span></div><div id="licAviso" class="franja-prueba lic-aviso" hidden></div></header>
   <button type="button" id="nuevaVer" class="nueva-ver" hidden>✨ Hay una versión nueva de Max · <b>Actualizar</b></button>
   <nav id="menu" class="menu" hidden>
-    <button data-m="miscosas">🗂️ Mis cosas (servicios, carro, estudios, trabajo)</button>
-    <button data-m="pregunta">🎙️ Que me haga preguntas</button>
+    <button data-m="meds">💊 Mis medicinas</button>
+    <button data-m="miscosas" class="ms-no">🗂️ Mis cosas (servicios, carro, estudios, trabajo)</button>
+    <button data-m="pregunta" class="ms-no">🎙️ Que me haga preguntas</button>
     <button data-m="ensenado">🧠 Lo que le enseñé</button>
     <button data-m="ayuda">❓ Qué puedo pedirle</button>
     <button data-m="ajustes">⚙️ Cambiar mis datos y rutina</button>
     <button data-m="letra">🔠 Letra grande</button>
     <button data-m="noche">🌙 Modo noche</button>
     <button data-m="noent">🤔 Frases que no entendí</button>
-    <button data-m="uso">🧭 Para qué me usas</button>
+    <button data-m="uso" class="ms-no">🧭 Para qué me usas</button>
     <button data-m="silencio">🤫 Silencio de noche (10 pm–6 am)</button>
     <button data-m="avisos">🔔 Avisarme con notificación</button>
     <button data-m="instalar">📲 Instalar en mi teléfono</button>
     <button data-m="notas">⬇️ Descargar mis datos</button>
-    <button data-m="docs">📄 Documentos y tablas</button>
-    <button data-m="excel">📊 Descargar en Excel</button>
-    <button data-m="quedarme">⭐ Quiero quedarme con él</button>
+    <button data-m="docs" class="ms-no">📄 Documentos y tablas</button>
+    <button data-m="excel" class="ms-no">📊 Descargar en Excel</button>
+    <button data-m="quedarme" class="ms-no">⭐ Quiero quedarme con él</button>
     <button data-m="enlace" hidden>🔗 Usarlo en otro teléfono</button>
     <button data-m="clave" hidden>🔑 Cambiar mi clave</button>
     <button data-m="registro">🔧 Ver registro del micrófono</button>
@@ -117,7 +103,7 @@
     <button type="button" id="chipHora">¿Qué tengo hoy?</button>
     <button type="button">¿Qué viene?</button>
     <button type="button" id="chipUso" data-q="cuanto gaste esta semana">💵 Mis gastos</button>
-    <button type="button">🛒 Mi lista</button>
+    <button type="button" hidden>🛒 Mi lista</button>
     <button type="button" data-poner="Recuérdame ">Recuérdame…</button>
     <button type="button" data-poner="Anota ">Anota…</button>
     <button type="button">Mis notas</button>
@@ -128,7 +114,7 @@
     <button type="button" id="mic" class="mic" aria-label="Hablar">🎤</button>
     <button type="submit" class="env" aria-label="Enviar">➤</button>
   </form>
-  <p class="tip">🤖 Soy un asistente automático, no una persona · 🎙️ Toca 🎤 o usa el micrófono de tu teclado · <span id="ver"></span></p>
+  <p class="tip">🤖 Soy un asistente automático, no una persona · No reemplazo a tu médico · 🎙️ Toca 🎤 o usa el micrófono de tu teclado · <span id="ver"></span></p>
   <pre id="dep" class="dep" hidden></pre>
 </main>
 
@@ -183,22 +169,24 @@
     <button type="button" class="btn" id="hablarOk">Entendido 👍</button>
   </div>
 </div>
+<div id="ms" class="dia3 mf" hidden><div class="d3caja"><div class="pTop"><b id="msTit"></b><button type="button" id="msCerrar" aria-label="Cerrar">✕</button></div><div id="msCuerpo"></div></div></div>
 <div id="aviso" class="aviso" role="status"></div>
 
-<script src="js/config.js?v=3.8.2"></script>
-<script src="js/motor.js?v=3.8.2"></script>
-<script src="js/base.js?v=3.8.2"></script>
-<script src="js/fechas.js?v=3.8.2"></script>
-<script src="js/voz.js?v=3.8.2"></script>
-<script src="js/personaje.js?v=3.8.2"></script>
-<script src="js/nube.js?v=3.8.2"></script>
-<script src="js/modulos.js?v=3.8.2"></script>
-<script src="js/mis-cosas.js?v=3.8.2"></script>
-<script src="js/entrevista.js?v=3.8.2"></script>
-<script src="js/extra.js?v=3.8.2"></script>
-<script src="js/mente.js?v=3.8.2"></script>
-<script src="js/docs.js?v=3.8.2"></script>
-<script src="js/app.js?v=3.8.2"></script>
-<script src="js/ojo.js?v=3.8.2"></script>
+<script src="js/config.js?v=1.0.0"></script>
+<script src="js/motor.js?v=1.0.0"></script>
+<script src="js/base.js?v=1.0.0"></script>
+<script src="js/fechas.js?v=1.0.0"></script>
+<script src="js/voz.js?v=1.0.0"></script>
+<script src="js/personaje.js?v=1.0.0"></script>
+<script src="js/nube.js?v=1.0.0"></script>
+<script src="js/modulos.js?v=1.0.0"></script>
+<script src="js/mis-cosas.js?v=1.0.0"></script>
+<script src="js/entrevista.js?v=1.0.0"></script>
+<script src="js/extra.js?v=1.0.0"></script>
+<script src="js/mente.js?v=1.0.0"></script>
+<script src="js/docs.js?v=1.0.0"></script>
+<script src="js/salud.js?v=1.0.0"></script>
+<script src="js/app.js?v=1.0.0"></script>
+<script src="js/ojo.js?v=1.0.0"></script>
 </body>
 </html>

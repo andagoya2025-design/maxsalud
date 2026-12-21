@@ -1,0 +1,15 @@
+/* Max Salud · colores y piezas propias (encima de app.css) */
+body{background:#e8f1f0}
+.pantalla{background:#f6fbfa}
+.top{background:linear-gradient(135deg,#0c4a4e,#147a72);color:#fff}.top small{color:#c9ece7}.menuBtn{color:#fff}
+.av{background:radial-gradient(circle at 35% 35%,#fff,#bfe8e1)}
+.btn{background:linear-gradient(135deg,#127a70,#17968a);color:#fff}
+.ms-aviso{background:#fff6e0;border:1px solid #ecd49a;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0}
+.ms-lista{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.ms-lista li{border:1px solid #cfe5e1;border-radius:14px;padding:10px 12px;background:#fff;overflow-wrap:anywhere}
+.ms-lista small{display:block;color:#4d6664;margin-top:2px}
+.ms-lista button,.ms-deshacer button{margin-top:6px;border:1px solid #cfe5e1;background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer}
+#ms select{min-height:46px;border:1px solid #cfe5e1;border-radius:12px;padding:0 10px;background:#fff;font:inherit;width:100%}
+#ms .d3caja{max-height:92vh;overflow:auto}
+.doc{max-width:640px;margin:0 auto;padding:20px 16px;background:#fff}
+#menu .ms-no,#menu .menuTabla,#tarjetas,#cont,.chipMc,#chipUso,#chips button[data-poner="Anota "]~button,#chips button[data-q="cuanto gaste esta semana"]{display:none!important}

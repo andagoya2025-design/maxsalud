@@ -7,7 +7,7 @@
   var n = 0;
   function sh(c, f) { var x = parseInt(String(c).slice(1), 16), r = x >> 16, gg = x >> 8 & 255, b = x & 255;
     function m(v) { return Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1)); } return 'rgb(' + m(r) + ',' + m(gg) + ',' + m(b) + ')'; }
-  function lg(id, c) { return '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + sh(c, 1.25) + '"/><stop offset=".35" stop-color="' + c + '"/><stop offset="1" stop-color="' + sh(c, .45) + '"/></linearGradient>'; }
+  function lg(id, c) { return '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + sh(c, 1.25) + '"/><stop offset=".35" stop-color="' + c + '"/><stop offset="1" stop-color="' + sh(c, /^#f/i.test(c) ? .86 : .45) + '"/></linearGradient>'; }
   function svg(o) {
     o = o || {}; var k = 'pj' + (n++), S = k + 's', R = k + 'r', P = k + 'p', H = k + 'h', C = k + 'c', Z = k + 'z';
     var ropa = o.saco || '#1f2a44', piel = o.piel || '#d9a47c', pelo = o.pelo || '#1e1510', camisa = o.camisa || '#cfe0f2', pant = o.pantalon || '#5a5e66';
