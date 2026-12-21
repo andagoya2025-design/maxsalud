@@ -131,11 +131,15 @@
     if (!nom) { aviso('Escribe cómo te llamo'); $('#cNom').focus(); return; }
     if (enAjustes) { guardarAjustes({ asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: $('#cLev').value, entra: ent, sale: sal, color: colorSel, voz: generoVoz, whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }); return; }
     if (!$('#cAcepto').checked) { aviso('Para empezar, marque el consentimiento de datos de salud'); return; }
-    S = { v: 1, cfg: { asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: lev, entra: ent, sale: sal, color: colorSel, voz: generoVoz, creado: Date.now(), whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }, rec: [], notas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
-    MOD.asegurar(S); S.consentimiento = { version: window.MaxSalud.CONSENTIMIENTO, fecha: new Date().toISOString() }; S.entrevista = 'no'; guardar();
-    VOZ.genero(generoVoz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = generoVoz === 'no';
+    nuevoUsuario({ nombre: nom, asis: asis, levanta: lev, entra: ent, sale: sal, whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) });
     abrirApp(true);
   };
+  /* crea el usuario y deja anotado su consentimiento */
+  function nuevoUsuario(o) {
+    S = { v: 1, cfg: { asis: (o.asis || 'Max').slice(0, 20), nombre: (o.nombre || '').split(' ')[0].slice(0, 24), levanta: o.levanta || '06:00', entra: o.entra || '', sale: o.sale || '', color: colorSel, voz: generoVoz, creado: Date.now(), whatsapp: o.whatsapp || '' }, rec: [], notas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
+    MOD.asegurar(S); S.consentimiento = { version: window.MaxSalud.CONSENTIMIENTO, fecha: new Date().toISOString() }; S.entrevista = 'no'; guardar();
+    VOZ.genero(generoVoz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = generoVoz === 'no';
+  }
 
   /* ---------- pantalla 2: el asistente ---------- */
   var pendiente = null, ultimoPorVoz = false, MC = null, ENT = null, MENS = null, EXT = null, MNT = null; /* 1.10.0 · MNT = js/mente.js */
@@ -1500,7 +1504,9 @@
   pintarVer();
   if (Q.get('depurar') === '1') { VOZ.onDep = function (m) { var d = $('#dep'); d.hidden = false; d.textContent = VOZ.registro.slice(-14).join('\n'); }; }
   if (MODO === 'drive') { if (S.token && S.cfg) abrirApp(false); else pedirClave(); }
-  else if (S && S.cfg) abrirApp(false); else { $('#crear').hidden = false; pintarCreador(); }
+  else if (S && S.cfg) abrirApp(false); else { $('#crear').hidden = false; pintarCreador();
+    /* llegó con el enlace de su médico: sin formulario, un solo «Acepto» crea todo */
+    if (window.MaxSalud && !MUESTRA) window.MaxSalud.portada({ S: function () { return S; }, guardar: guardar, decir: decir, crear: function (nombre) { nuevoUsuario({ nombre: nombre }); abrirApp(false); } }); }
   window.addEventListener('online', function () { sincronizar(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
   window.__asis = { lic: { pintar: licPintar, bloquea: licBloquea }, revisarAvisos: revisarAvisos, EXT: EXT, estadoMic: estadoMic, pausar: pausar, consulta: consulta, arreglar: arreglar, procesar: procesar, estado: function () { return S; }, queTexto: queTexto, modo: function () { return MODO; }, sincronizar: sincronizar, grabar: grabar, MOD: MOD, ENT: ENT, MC: MC, delDia: delDia };

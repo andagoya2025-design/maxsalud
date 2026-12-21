@@ -37,21 +37,29 @@
     var receta = { v: 1, tipo: 'receta-inteligente', id: rid, vence: F.iso(fin), paciente: pac, medico: $('#med').value.trim(), consultorio: $('#cons').value.trim(), fecha: hoy, meds: meds };
     var cod = b64(JSON.stringify(receta));
     var x = meds.length ? window.MaxSalud.leerReceta(cod) : { error: 'Agrega al menos una medicina.' };
-    var error = falta || x.error || (!$('#acepta').checked ? 'Marque que el paciente acepta.' : '');
-    $('#err').textContent = error; $('#err').hidden = !error; if (error) { $('#salida').hidden = true; return; }
+    var error = falta || x.error || '';
+    $('#err').textContent = error; $('#err').hidden = !error; if (error) { $('#salida').hidden = true; $('#datos').open = true; return; }
     var clave = window.MaxCandado.codigo();
     window.MaxCandado.cerrar(receta, clave).then(function (cifrado) { mostrar(new URL('./', location.href).href + '#segura=' + cifrado, clave, fin); });
   };
+  /* url pide el código (para enviar); la del QR del consultorio ya lo trae y abre con un toque */
   function mostrar(url, clave, fin) {
-    var error = '', qr;
-    if (!error) try { qr = window.qrcode(0, 'L'); qr.addData(url); qr.make(); } catch (z) { error = 'La receta es muy larga para un QR. Quita indicaciones o medicinas.'; }
+    var error = '', qr, directo = url + '.' + clave;
+    try { qr = window.qrcode(0, 'L'); qr.addData(directo); qr.make(); } catch (z) { error = 'La receta es muy larga para un QR. Quita indicaciones o medicinas.'; }
     $('#err').textContent = error; $('#err').hidden = !error; $('#salida').hidden = !!error; if (error) return;
-    $('#salida').innerHTML = '<h2>Receta lista</h2><p>Código para el paciente. Dígaselo en persona:</p><p class="clave">' + clave.slice(0, 3) + ' ' + clave.slice(3) + '</p>' + qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true })
-      + '<p>El paciente escanea el QR y escribe el código. El enlace vence el ' + fin.getDate() + ' de ' + F.MESES[fin.getMonth()] + '.</p><a class="boton btn" id="wa" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a><button type="button" id="copiar">📋 Copiar enlace</button><a class="boton" id="ver" target="_blank" rel="noopener">👁️ Ver como paciente</a>';
-    $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Su receta para Max Salud (prueba). Le pedirá el código que le dio su médico: ' + url);
-    $('#ver').href = url;
+    var tel = $('#tel').value.replace(/\D/g, '').replace(/^0(?=9\d{8}$)/, '593'), correo = $('#mail').value.trim();
+    var texto = 'Su receta para Max Salud (prueba). Toque el enlace y escriba el código que le dio su médico: ' + url;
+    $('#salida').innerHTML = '<h2>Receta lista</h2><div id="hoja"><p><b>En el consultorio:</b> el paciente escanea y toca «Acepto».</p>' + qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true }) + '<p class="solo-hoja">Escanee con la cámara de su celular. Guarde esta hoja: quien la tenga puede abrir la receta.</p></div>'
+      + '<button type="button" id="imprimir">🖨️ Imprimir el QR</button><p><b>O envíela</b> y dígale en persona este código:</p><p class="clave">' + clave.slice(0, 3) + ' ' + clave.slice(3) + '</p>'
+      + '<a class="boton btn" id="wa" target="_blank" rel="noopener">💬 WhatsApp</a><a class="boton" id="correo">✉️ Correo</a><button type="button" id="copiar">📋 Copiar enlace</button><a class="boton" id="ver" target="_blank" rel="noopener">👁️ Ver como paciente</a>'
+      + '<p class="chico">El enlace vence el ' + fin.getDate() + ' de ' + F.MESES[fin.getMonth()] + '. Envíela solo si el paciente está de acuerdo.</p>';
+    $('#wa').href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
+    $('#correo').href = 'mailto:' + encodeURIComponent(correo).replace('%40', '@') + '?subject=' + encodeURIComponent('Su receta') + '&body=' + encodeURIComponent(texto);
+    $('#ver').href = directo;
+    $('#imprimir').onclick = function () { window.print(); };
     $('#copiar').onclick = function () { var b = this; navigator.clipboard.writeText(url).then(function () { b.textContent = '✅ Copiado'; }, function () { window.prompt('Copia el enlace:', url); }); };
     $('#salida').scrollIntoView({ behavior: 'smooth' });
   }
-  fila();
+  /* en el ERP la receta ya está escrita: aquí se simula con el ejemplo cargado */
+  $('#ejemplo').onclick();
 })();

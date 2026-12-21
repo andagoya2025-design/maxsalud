@@ -79,19 +79,20 @@
       return { r: R };
     } catch (e) { return { error: 'No pude leer la receta. Pida el enlace otra vez.' }; }
   }
-  /* enlace protegido: se abre con el código de 6 números que entrega el médico */
-  function abrirSegura(dato) {
-    caja('🔒 Su receta está protegida', '<form class="form" id="msCla" autocomplete="off" novalidate><label for="mK">Escriba el código de 6 números que le dio su médico</label><input id="mK" inputmode="numeric" maxlength="7" autocomplete="one-time-code"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Abrir mi receta</button></form>');
-    function error(t) { var e = $('#msErr'); if (e) { e.textContent = t; e.hidden = false; } }
-    $('#msCla').onsubmit = function (e) {
-      e.preventDefault(); var k = $('#mK').value.replace(/\D/g, ''); if (k.length !== 6) return error('Son 6 números.');
+  /* enlace protegido. El QR del consultorio trae la clave y abre solo; el enlace enviado pide el código de 6 números */
+  function abrirSegura(dato, clave) {
+    function abrir(k, error) {
       g.MaxCandado.abrir(dato, k).then(function (t) {
         var j = JSON.parse(t), plano = g.MaxCandado.b64(new TextEncoder().encode(t)), x = leerReceta(plano);
         if (x.error) return error(x.error);
         if (!x.r.vence || x.r.vence < F.iso(new Date())) return error('Este enlace ya venció. Pida uno nuevo a su médico.');
         delete j.vence; x.r.huella = huella(JSON.stringify(j)); abrirReceta(x.r);
       }, function () { error('Ese código no abre esta receta. Revíselo, o pida el enlace otra vez.'); });
-    };
+    }
+    if (clave) { caja('📋 Su receta', '<p class="nota">Abriendo su receta…</p>'); abrir(clave, function (t) { caja('📋 Su receta', '<p class="nota">' + esc(t) + '</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); }); return; }
+    caja('🔒 Su receta', '<form class="form" id="msCla" autocomplete="off" novalidate><label for="mK">Escriba el código de 6 números que le dio su médico</label><input id="mK" inputmode="numeric" maxlength="7" autocomplete="one-time-code"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Ver mi receta</button></form>');
+    function error(t) { var e = $('#msErr'); if (e) { e.textContent = t; e.hidden = false; } }
+    $('#msCla').onsubmit = function (e) { e.preventDefault(); var k = $('#mK').value.replace(/\D/g, ''); if (k.length !== 6) return error('Son 6 números.'); abrir(k, error); };
   }
   function huella(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; }
 
@@ -139,7 +140,7 @@
   function hmDe(min_) { min_ = ((min_ % 1440) + 1440) % 1440; return F.pad(Math.floor(min_ / 60)) + ':' + F.pad(min_ % 60); }
   function horasDe(inicio, cada) { var L = [], i; for (i = 0; i < 24 / cada; i++) L.push(hmDe(min(inicio) + i * cada * 60)); return L.sort(); }
   function abrirReceta(R) {
-    var S = H.S(), repetida = (S.meds || []).some(function (m) { return m.origen && m.origen.huella === R.huella; });
+    var S = H.S() || { meds: [], cfg: {} }, repetida = (S.meds || []).some(function (m) { return m.origen && m.origen.huella === R.huella; });
     if (repetida) { caja('📋 Receta', '<p class="nota">Esta receta ya está cargada. No la agrego dos veces.</p><button type="button" class="btn" data-lista>Ver mis medicinas</button>'); return; }
     var previas = (S.meds || []).filter(function (m) { return R.id && m.origen && m.origen.id === R.id; });
     var ahora = F.pad(new Date().getHours()) + ':' + F.pad(new Date().getMinutes());
@@ -149,17 +150,19 @@
       + (R.meds.some(function (m) { return m.cada; }) ? '<div class="ms-rutina"><b>Para acomodar las horas a su día</b><label>Desayuno <input type="time" id="rDes" value="' + esc(ru.des) + '"></label><label>Me acuesto <input type="time" id="rNoc" value="' + esc(ru.noche) + '"></label></div>' : '')
       + '<form class="form" id="msRec" novalidate><ul class="ms-lista">' + R.meds.map(function (m, i) {
         return '<li><b>' + esc(linea(m)) + '</b><small>' + esc(horario(m)) + (m.ind ? '<br>' + esc(m.ind) : '') + '</small>' + (m.cada ? '<label for="ri' + i + '">¿A qué hora es la primera dosis?</label><div class="ms-chips"><button type="button" data-pon="' + i + '" data-h="ya">Ahora</button><button type="button" data-pon="' + i + '" data-h="' + esc(ru.des) + '">En el desayuno ' + esc(ru.des) + '</button><button type="button" data-pon="' + i + '" data-h="' + esc(ru.noche) + '">Al acostarse ' + esc(ru.noche) + '</button></div><input id="ri' + i + '" type="time" value="' + esc(m.inicio || '') + '"><label class="ms-ya"><input type="checkbox" id="ry' + i + '"> La primera de hoy ya está hecha</label><p class="ms-veras" id="rv' + i + '" hidden></p>' : '') + '</li>'; }).join('')
-      + '</ul>' + (previas.length ? '<p class="ms-aviso">🔄 <b>Su médico corrigió esta receta.</b> La nueva reemplaza a la anterior. Puede deshacerlo en «Mi receta».</p>' : (S.meds || []).length ? '<fieldset class="ms-que"><legend>Ya tiene ' + S.meds.length + (S.meds.length === 1 ? ' medicina cargada' : ' medicinas cargadas') + '. ¿Qué hago?</legend><label><input type="radio" name="que" value="cambiar"> Reemplazarlas por esta receta</label><label><input type="radio" name="que" value="sumar"> Agregar esta receta a las anteriores</label></fieldset>' : '') + '<p class="nota"><b>¿Estos horarios están bien?</b> Compárelos con su receta.</p><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">✅ Sí, están bien</button><button class="btn2" type="button" data-cerrar>No cargar</button></form>');
+      + '</ul>' + (previas.length ? '<p class="ms-aviso">🔄 <b>Su médico corrigió esta receta.</b> La nueva reemplaza a la anterior. Puede deshacerlo en «Mi receta».</p>' : (S.meds || []).length ? '<fieldset class="ms-que"><legend>Ya tiene ' + S.meds.length + (S.meds.length === 1 ? ' medicina cargada' : ' medicinas cargadas') + '. ¿Qué hago?</legend><label><input type="radio" name="que" value="cambiar"> Reemplazarlas por esta receta</label><label><input type="radio" name="que" value="sumar"> Agregar esta receta a las anteriores</label></fieldset>' : '') + '<p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">✅ Acepto y activar mi receta</button><p class="nota ms-cond">Al tocar, acepta que sus medicinas (datos de salud) se guarden en este teléfono. Max le recuerda según su receta; no reemplaza a su médico ni la alarma de su teléfono. <a href="privacidad.html" target="_blank" rel="noopener">Leer condiciones</a></p><button class="btn2" type="button" data-cerrar>No cargar</button></form>');
     function veras(i) { var v = $('#ri' + i).value, o = $('#rv' + i); o.hidden = !esHora(v); if (!o.hidden) o.textContent = '⏰ Le avisaré: ' + horasDe(v, R.meds[i].cada).join(' y ') + ' (cada ' + R.meds[i].cada + ' h)' + (horasDe(v, R.meds[i].cada).some(function (h) { return h >= '23:30' || h < '05:30'; }) ? '. Atención: una dosis cae de madrugada. Consulte a su médico si conviene empezar a otra hora.' : ''); }
     R.meds.forEach(function (m, i) { if (!m.cada) return; $('#ri' + i).oninput = function () { veras(i); }; veras(i); });
     [].forEach.call(document.querySelectorAll('#msRec [data-pon]'), function (b) { b.onclick = function (e) { e.stopPropagation(); var i = +b.dataset.pon; $('#ri' + i).value = b.dataset.h === 'ya' ? horaYa() : b.dataset.h; veras(i); }; });
-    if ($('#rDes')) $('#rDes').onchange = $('#rNoc').onchange = function () { var d = $('#rDes').value, n = $('#rNoc').value; if (!esHora(d) || !esHora(n)) return; S.cfg.rutina = { des: d, noche: n };
+    if ($('#rDes')) $('#rDes').onchange = $('#rNoc').onchange = function () { var d = $('#rDes').value, n = $('#rNoc').value; if (!esHora(d) || !esHora(n)) return; S.cfg = S.cfg || {}; S.cfg.rutina = { des: d, noche: n };
       [].forEach.call(document.querySelectorAll('#msRec [data-pon]'), function (b) { if (/desayuno/.test(b.textContent)) { b.dataset.h = d; b.textContent = 'En el desayuno ' + d; } else if (/acostarse/.test(b.textContent)) { b.dataset.h = n; b.textContent = 'Al acostarse ' + n; } }); };
     $('#msRec').onsubmit = function (e) {
       e.preventDefault(); var err = '';
       var L = R.meds.map(function (m, i) { var c = JSON.parse(JSON.stringify(m)); if (c.cada) { c.inicio = $('#ri' + i).value; if (!esHora(c.inicio)) err = 'Ponga la hora de la primera dosis de ' + c.nombre + '.'; } return c; });
       var que = document.querySelector('#msRec input[name=que]:checked'); if (!err && !previas.length && (S.meds || []).length && !que) err = 'Elija si reemplaza las anteriores o agrega esta receta.';
       if (err) { $('#msErr').textContent = err; $('#msErr').hidden = false; return; }
+      if (!H.S()) { var rut = S.cfg.rutina; H.crear(R.paciente); if (rut) H.S().cfg.rutina = rut; }
+      S = H.S(); S.meds = S.meds || [];
       if (previas.length) { S.anterior = S.meds; S.meds = S.meds.filter(function (m) { return previas.indexOf(m) < 0; }); }
       else if (que && que.value === 'cambiar') { S.anterior = S.meds; S.meds = []; }
       var tomadas = R.meds.map(function (m, i) { return !!(m.cada && $('#ry' + i).checked); });
@@ -233,8 +236,8 @@
   }
   function abrirPegar() {
     caja('📋 Pegar receta', '<form class="form" id="msPeg" autocomplete="off" novalidate><label for="mE">Pegue aquí el enlace que le enviaron</label><input id="mE" inputmode="url"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Ver receta</button></form>');
-    $('#msPeg').onsubmit = function (e) { e.preventDefault(); var m = /segura=([A-Za-z0-9_-]+)/.exec($('#mE').value);
-      if (!m) { $('#msErr').textContent = 'Ese texto no es un enlace de receta.'; $('#msErr').hidden = false; return; } pendiente = m[1]; mostrarPendiente(); };
+    $('#msPeg').onsubmit = function (e) { e.preventDefault(); var m = /segura=([A-Za-z0-9_-]+)(?:\.(\d{6}))?/.exec($('#mE').value);
+      if (!m) { $('#msErr').textContent = 'Ese texto no es un enlace de receta.'; $('#msErr').hidden = false; return; } pendiente = m[1]; clavePend = m[2] || ''; mostrarPendiente(); };
   }
 
   /* ---------- Max flotante: saluda y dice la receta ---------- */
@@ -565,12 +568,12 @@
     else if (b.hasAttribute('data-volver') && quitada) { H.S().meds.splice(quitada.i, 0, quitada.m); quitada = null; H.guardar(); abrirLista(); }
   }
   /* enlace con receta: se lee apenas hay usuario; el # se borra de la barra para que no quede en el historial */
-  var pendiente = null, SIN_CLAVE = '*';
-  function tomarEnlace() { var m = /[#&](segura|receta)=([A-Za-z0-9_-]+)/.exec(location.hash); if (!m) return; pendiente = m[1] === 'segura' ? m[2] : SIN_CLAVE; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-  function mostrarPendiente() { if (!pendiente || !H || !H.S()) return; var d = pendiente; pendiente = null;
-    if (d === SIN_CLAVE) caja('📋 Receta', '<p class="nota">Este enlace no tiene protección. Pida uno nuevo a su médico.</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); else abrirSegura(d); }
+  var pendiente = null, clavePend = '', SIN_CLAVE = '*';
+  function tomarEnlace() { var m = /[#&](segura|receta)=([A-Za-z0-9_-]+)(?:\.(\d{6}))?/.exec(location.hash); if (!m) return; pendiente = m[1] === 'segura' ? m[2] : SIN_CLAVE; clavePend = m[3] || ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  function mostrarPendiente() { if (!pendiente || !H) return; var d = pendiente, k = clavePend; pendiente = null; clavePend = '';
+    if (d === SIN_CLAVE) caja('📋 Receta', '<p class="nota">Este enlace no tiene protección. Pida uno nuevo a su médico.</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); else abrirSegura(d, k); }
   tomarEnlace();
   g.addEventListener('hashchange', function () { tomarEnlace(); mostrarPendiente(); });
-  g.MaxSalud = { momento: momento, via: via, ics: ics, series: series, entender: function (t) { return entender(t); }, AVISO: AVISO, CONSENTIMIENTO: '1.1-borrador', tomas: tomas, delDia: delDia, marcar: marcar, revisar: revisar, leerReceta: leerReceta, abrir: abrirLista, cerrar: cerrar, pintar: pintarInicio,
+  g.MaxSalud = { portada: function (h) { H = h; $('#ms').onclick = clic; mostrarPendiente(); }, momento: momento, via: via, ics: ics, series: series, entender: function (t) { return entender(t); }, AVISO: AVISO, CONSENTIMIENTO: '1.1-borrador', tomas: tomas, delDia: delDia, marcar: marcar, revisar: revisar, leerReceta: leerReceta, abrir: abrirLista, cerrar: cerrar, pintar: pintarInicio,
     iniciar: function (h) { H = h; $('#ms').onclick = clic; var c = $('#msInicio'); if (c) { c.onclick = clic; pintarInicio(); ponerMax(); setInterval(pintarInicio, 5000); document.addEventListener('visibilitychange', pintarInicio); } setTimeout(mostrarPendiente, 600); } };
 })(window);

@@ -117,3 +117,5 @@ body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
 #msMax.oye{animation:msOye 1.4s ease-in-out infinite}
 @keyframes msOye{50%{outline-offset:7px}}
 @media (prefers-reduced-motion:reduce){#msMax.oye{animation:none}}
+
+#ms .ms-cond{font-size:12px;line-height:1.45;text-align:center}
