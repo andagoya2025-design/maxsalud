@@ -178,7 +178,7 @@
   function diasRestantes() { return Math.max(0, DIAS_PRUEBA - Math.floor((Date.now() - S.cfg.creado) / 86400000)); }
   function pintarDias() { pintarDias0(); try { $('#tSub').textContent += ' · v' + String(VERSION).replace(/\.0$/, ''); } catch (e) {} } /* 2.0 · versión siempre visible */
   function pintarDias0() {
-    $('#tSub').textContent = 'Tu asistente de salud'; return;
+    $('#tSub').textContent = 'Su asistente de salud'; return;
     if (MUESTRA) { $('#tSub').textContent = 'Tu asistente · Modo prueba'; return; }
     if (MODO === 'drive') { var pend = (S.cola || []).length; $('#tSub').textContent = estadoNube === 'guardando' ? 'Tu asistente · ⏳ Guardando en tu Drive…' : estadoNube === 'sin-internet' ? 'Tu asistente · 📴 Sin internet' + (pend ? ' · se guarda al volver' : '') : estadoNube === 'error' ? 'Tu asistente · ⚠️ No pude guardar' + (pend ? ' (' + pend + ' pendiente' + (pend > 1 ? 's' : '') + ')' : '') + ' · reintento solo' : estadoNube === 'clave' ? 'Tu asistente · 🔑 Escribe tu clave' : (S.cola || []).some(function (x) { return !N.enviable(S, x); }) ? 'Tu asistente · ⚠️ Actualiza tu asistente (lo nuevo espera en este teléfono)' : 'Tu asistente · ☁️ En tu Google Drive'; return; }
     var d = diasRestantes(); $('#tSub').textContent = d > 1 ? 'Tu asistente · Prueba: quedan ' + d + ' días' : d === 1 ? 'Tu asistente · Prueba: último día' : 'Tu prueba terminó'; }
