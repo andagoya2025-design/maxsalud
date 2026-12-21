@@ -248,7 +248,7 @@
   var pausado = false, charla = 0, claveAhora = '';
   /* estado siempre en letras: te escucho · Max habla · en pausa */
   var tEst = null;
-  function estado(t, txt_) { var e = $('#msEstado'); if (!e) return; clearTimeout(tEst); if (t === 'pausa') tEst = setTimeout(function () { e.hidden = true; }, 8000); /* no tapa el menú */ if (!t) { e.hidden = true; return; } e.hidden = false; e.className = 'e-' + t;
+  function estado(t, txt_, fija) { var e = $('#msEstado'); if (!e) return; clearTimeout(tEst); if (t === 'pausa' && !fija) tEst = setTimeout(function () { e.hidden = true; }, 8000); /* no tapa el menú */ if (!t) { e.hidden = true; return; } e.hidden = false; e.className = 'e-' + t;
     e.innerHTML = '<span>' + esc(txt_) + '</span>' + (t === 'pausa' ? '<button type="button" data-habla>🎤 Hablar</button>' : '<button type="button" data-parar>⏹ Parar</button>'); }
   function decirPartes(P, luego) {
     var v = g.AsisVoz, mio = ++turno, i = 0; contando = true; botonOir(); if (P.length) estado('habla', '🗣️ Max le responde…');
@@ -370,26 +370,32 @@
   /* el micrófono da varias versiones de lo que oyó: se usa la primera que se entienda (sin marcar nada con las de repuesto) */
   function elegir(alts) { var W = function (t) { var n = limpiar(t); return nombrada(n).length || /(hora|toca|tengo|receta|manana|noche|tarde|cuando|tome|gracias|repite|sigue)/.test(n); }; return W(alts[0]) ? alts[0] : alts.filter(W)[0] || alts[0]; }
   function atender(texto, porVoz) { charla = Date.now(); var x = entender(texto); noOi = x.no ? noOi + 1 : 0;
-    var sigue = porVoz && !x.fin && noOi < 2 && !(g.AsisVoz && g.AsisVoz.IOS);
+    var sigue = porVoz && !x.fin && noOi < 2;
     if (x.fin) { pausado = true; decirPartes(x.p, function () { estado('pausa', 'En pausa'); }); return; }
     decirPartes(x.p, sigue ? function () { oir(true); } : porVoz ? function () { estado('pausa', noOi >= 2 ? 'No le entendí; quedo en pausa' : 'Toque 🎤 para seguir hablando'); noOi = 0; } : null); }
   var noOi = 0;
+  /* escuchar igual que Max (asistente personal): mismo motor de voz, se abre al tocar, sigue escuchando y dice siempre qué pasa */
+  var SIN_PERMISO = { ios: 'No tengo permiso del micrófono. En su iPhone: Ajustes › Safari › Micrófono › Permitir, y en Ajustes › Siri active «Escuchar». Luego toque 🎤.',
+    otro: 'No tengo permiso del micrófono. Toque el candado junto a la dirección, Permisos, Micrófono, Permitir. Luego toque 🎤.' };
   function oir(sigue) {
-    var v = g.AsisVoz; if (!v) return; if (sigue && (pausado || document.hidden || v.IOS)) return;
+    var v = g.AsisVoz; if (!v) return; if (sigue && (pausado || document.hidden || v.fallosSeguidos >= 2)) return;
     if (!sigue) { callar(); pausado = false; noOi = 0; }
+    charla = Date.now(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     v.escuchar({ callado: !!sigue,
-      estado: function (t) { if (pausado) return; oyendo = t === 'oye' || t === 'parcial'; botonOir();
-        if (oyendo) estado('oye', '🟢 Le escucho…');
-        else if (t === 'permiso') estado('pausa', 'Permita el micrófono para que le escuche');
-        else if (t === 'teclado' && !sigue) escribir(); },
-      final: function (t, alts) { if (pausado) return; oyendo = false; botonOir(); atender(elegir(alts && alts.length ? alts : [t]), true); },
-      nada: function (m) { oyendo = false; botonOir(); if (!pausado && m !== 'permiso' && m !== 'sin-microfono') estado('pausa', 'En pausa: no le escuché'); } });
+      estado: function (t, x) { if (pausado) return; oyendo = t === 'oye' || t === 'parcial'; botonOir(); charla = Date.now();
+        if (t === 'permiso') estado('pausa', v.IOS ? SIN_PERMISO.ios : SIN_PERMISO.otro, true);
+        else if (t === 'parcial') estado('oye', '🟢 «' + String(x).slice(-40) + '»');
+        else if (t === 'oye') estado('oye', '🟢 Le escucho, hable ahora');
+        else if (t === 'error') estado('pausa', 'No pude abrir el micrófono. Toque 🎤 otra vez', true);
+        else if (t === 'teclado') { estado(null); if (!sigue) escribir(); }
+        else estado('oye', '⏳ Preparándome para escucharle…'); },
+      final: function (t, alts) { if (pausado) return; oyendo = false; botonOir(); estado('habla', '⏳ Un momento…'); atender(elegir(alts && alts.length ? alts : [t]), true); },
+      nada: function (m) { oyendo = false; botonOir(); if (pausado || m === 'permiso' || m === 'sin-microfono') return;
+        estado('pausa', m === 'no-abrio' ? 'El teléfono no abrió el micrófono. Toque 🎤 otra vez' : 'No alcancé a escucharle. Toque 🎤 y hable enseguida', true); } });
   }
-  /* tocar a Max: si habla o escucha, se calla; si no, saluda y escucha */
-  function tocarMax() { charla = Date.now(); if (contando || oyendo) { parar(); return; } var v = g.AsisVoz; pausado = false; noOi = 0;
-    if (v && v.IOS) { oir(false); return; }
-    var n = (H.S().cfg && H.S().cfg.nombre) || ''; decirPartes([(n ? n + ', d' : 'D') + 'ígame, le escucho.'], function () { oir(true); }); }
-  function comoHablar() { caja('❓ Cómo hablar con Max', '<p class="nota"><b>Toque a Max</b> o el botón 🎤 y hable normal. Después de responder vuelve a escuchar solo (en iPhone toque 🎤 cada vez).</p><p class="nota"><b>Puede decir:</b><br>«¿Qué me toca?»<br>«Explíqueme mi receta»<br>«Ya me puse la crema»<br>«Ya la tomé»<br>«¿Hasta cuándo es?»<br>«Recuérdeme en diez minutos»<br>«¿Cómo voy?»<br>«Repita»</p><p class="nota"><b>Para callarlo:</b> botón ⏹ Parar, tocar a Max, o decir «gracias», «silencio» o «ya».</p>'); }
+  /* tocar a Max: si habla o escucha, se calla; si no, abre el micrófono de una */
+  function tocarMax() { charla = Date.now(); if (contando || oyendo) { parar(); return; } oir(false); }
+  function comoHablar() { caja('❓ Cómo hablar con Max', '<p class="nota"><b>Toque a Max</b> o el botón 🎤 y hable normal. Después de responder vuelve a escuchar solo.</p><p class="nota"><b>Puede decir:</b><br>«¿Qué me toca?»<br>«Explíqueme mi receta»<br>«Ya me puse la crema»<br>«Ya la tomé»<br>«¿Hasta cuándo es?»<br>«Recuérdeme en diez minutos»<br>«¿Cómo voy?»<br>«Repita»</p><p class="nota"><b>Para callarlo:</b> botón ⏹ Parar, tocar a Max, o decir «gracias», «silencio» o «ya».</p>'); }
   function escribir() {
     caja('✍️ Pregúnteme', '<form class="form" id="msPre" autocomplete="off" novalidate><label for="mQ">Su pregunta</label><input id="mQ" placeholder="¿Qué me toca después?"><button class="btn" type="submit">Preguntar</button></form>');
     $('#msPre').onsubmit = function (e) { e.preventDefault(); var t = $('#mQ').value; cerrar(); atender(t, false); };
