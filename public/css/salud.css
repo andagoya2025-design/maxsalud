@@ -14,7 +14,7 @@ body{background:#e8f1f0}
 .doc{max-width:640px;margin:0 auto;padding:20px 16px;background:#fff}
 #menu .ms-no,#menu .menuTabla,#tarjetas,#cont,.chipMc,#chipUso,#chips button[data-poner="Anota "]~button,#chips button[data-q="cuanto gaste esta semana"]{display:none!important}
 /* 1.1 · inicio enfocado solo en la receta */
-#app>:not(header):not(#menu):not(#msInicio):not(#nuevaVer){display:none!important}
+#app>:not(header):not(#menu):not(#msInicio):not(#nuevaVer):not(#msFlota){display:none!important}
 #hablarBtn,#pjCrear,#menu [data-m=ensenado],#menu [data-m=ayuda],#menu [data-m=noent],#menu [data-m=silencio],#menu [data-m=registro]{display:none!important}
 .ms-inicio{padding:14px 14px 28px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .ms-inicio>*{flex:none}
@@ -25,3 +25,23 @@ body{background:#e8f1f0}
 .ms-hoy{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .ms-hoy li{display:flex;gap:10px;background:#fff;border:1px solid #cfe5e1;border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}.ms-hoy li span{min-width:0}.ms-hoy li.ok{opacity:.55}
 .ms-pie{font-size:12px;color:#4d6664;text-align:center;margin:4px 0}
+/* 1.2 · diseño y Max flotante */
+#app>#msFlota{display:flex;flex-direction:row}
+#app{background:linear-gradient(180deg,#e3f4f1 0,#f6fbfa 340px)}
+.ms-inicio{padding:14px 14px 250px;gap:12px}
+.ms-hero{background:linear-gradient(135deg,#0c4a4e,#17968a);color:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 10px 24px rgba(12,74,78,.28)}
+.ms-hero h1{margin:0;font-size:24px;overflow-wrap:anywhere}.ms-hero p{margin:4px 0 0;color:#d5f1ed;font-size:14px}
+.ms-barra{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}.ms-barra i{display:block;height:100%;background:#8ff0c8;border-radius:99px}
+.ms-toca{border:0;box-shadow:0 8px 22px rgba(12,74,78,.12)}.ms-toca.ya{animation:msLate 1.6s ease-in-out infinite}
+@keyframes msLate{50%{box-shadow:0 0 0 8px rgba(224,161,0,.22)}}
+.ms-hoy li{border:0;box-shadow:0 3px 10px rgba(12,74,78,.09);align-items:center}
+.ms-hoy li b{background:#e3f4f1;color:#0f6b62;border-radius:99px;padding:5px 10px}
+.ms-inicio .btn2,#ms .btn2{background:#fff;color:#0f6b62;border:1.5px solid #9fd3cb;border-radius:999px}
+.ms-inicio .btn,.ms-inicio .btn2{min-height:48px;cursor:pointer}
+#msFlota{position:fixed;right:max(8px,calc(50% - 300px));bottom:10px;z-index:30;flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:2px;pointer-events:none;max-width:calc(100% - 16px)}
+#msMax{pointer-events:auto;background:none;border:0;padding:0;width:92px;height:200px;flex:none;cursor:pointer;filter:drop-shadow(0 8px 10px rgba(0,0,0,.22));animation:msFlota 3.2s ease-in-out infinite}
+#msMax svg{width:100%;height:100%}
+@keyframes msFlota{50%{transform:translateY(-8px)}}
+#msGlobo{pointer-events:auto;margin:0 0 110px;background:#fff;border:1.5px solid #9fd3cb;border-radius:18px 18px 4px 18px;padding:10px 13px;font-size:14px;box-shadow:0 8px 20px rgba(12,74,78,.18);max-width:240px;overflow-wrap:anywhere;cursor:pointer}
+#msGlobo[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#msMax,.ms-toca.ya{animation:none}}

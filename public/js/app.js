@@ -150,9 +150,9 @@
     pintarDias(); pintarHoy();
     try { if (MNT && !MUESTRA) MNT.limpiar(); } catch (e) {}
     var saludo = saludoCorto(); /* 2.9 · al abrir: solo saludo y presentación; la información, cuando la pidas */
-    decir(saludo.html, saludo.voz, saludo.botones);
+    if (!window.MaxSalud) decir(saludo.html, saludo.voz, saludo.botones); /* Max Salud saluda con su muñeco flotante */
     if (MNT) { try { MNT.alAbrir(recienCreado, saludo); } catch (e) {} } /* 1.10.0 · un toque, nombre, atajos */
-    if (recienCreado) { saludar(); VOZ.hablar(saludo.voz); }
+    if (recienCreado && !window.MaxSalud) { saludar(); VOZ.hablar(saludo.voz); }
     else saludar();
     if (!recienCreado && !VOZ.puedeOir) { var vM = ''; try { vM = localStorage.getItem('maxsalud_mic_av'); } catch (e) {} if (!vM) { try { localStorage.setItem('maxsalud_mic_av', '1'); } catch (e) {} decir('🎙️ Para hablarme usa el micrófono de tu teclado: toca la cajita de abajo y luego el 🎙️ del teclado.'); } } /* 2.9 · una sola vez */
     if (!abrirApp.reloj) { revisarAvisos(); abrirApp.reloj = setInterval(revisarAvisos, 15000); }

@@ -112,7 +112,7 @@
       var L = R.meds.map(function (m, i) { var c = JSON.parse(JSON.stringify(m)); if (c.cada) { c.inicio = $('#ri' + i).value; if (!esHora(c.inicio)) err = 'Pon la hora de la primera toma de ' + c.nombre + '.'; } return c; });
       if (err) { $('#msErr').textContent = err; $('#msErr').hidden = false; return; }
       L.forEach(function (m) { m.origen = { huella: R.huella, medico: R.medico, consultorio: R.consultorio, fecha: R.fecha, firmada: false, confirmada: Date.now() }; nueva(S, m); });
-      H.guardar(); pintarInicio(); cerrar(); H.decir('✅ Listo, cargué ' + (L.length === 1 ? '1 medicina' : L.length + ' medicinas') + ' <b>según tu receta</b>.<br><small>' + AVISO + '</small>');
+      H.guardar(); pintarInicio(); cerrar(); globo('Listo, cargué tu receta. Yo te aviso.'); H.decir('✅ Listo, cargué ' + (L.length === 1 ? '1 medicina' : L.length + ' medicinas') + ' <b>según tu receta</b>.<br><small>' + AVISO + '</small>');
     };
   }
 
@@ -128,7 +128,9 @@
     var c = $('#msInicio'); if (!c || !H || !H.S()) return; var S = H.S(), ahora = new Date(), hm = F.pad(ahora.getHours()) + ':' + F.pad(ahora.getMinutes());
     var t = $('#tNombre'); if (t) t.textContent = 'Max Salud';
     var hay = (S.meds || []).length, L = vigentes(S, ahora).filter(function (x) { return !x.previa; });
-    var debe = L.filter(function (x) { return !x.r.tomada && x.hora <= hm; }), sig = L.filter(function (x) { return !x.r.tomada && x.hora > hm; })[0], h = '';
+    var debe = L.filter(function (x) { return !x.r.tomada && x.hora <= hm; }), sig = L.filter(function (x) { return !x.r.tomada && x.hora > hm; })[0];
+    var hechas = L.filter(function (x) { return x.r.tomada; }).length, nom = (S.cfg && S.cfg.nombre) || '';
+    var h = '<div class="ms-hero"><h1>Hola' + (nom ? ', ' + esc(nom) : '') + ' 👋</h1><p>' + ahora.getDate() + ' de ' + F.MESES[ahora.getMonth()] + (L.length ? ' · ' + hechas + ' de ' + L.length + ' tomas hechas' : '') + '</p>' + (L.length ? '<div class="ms-barra"><i style="width:' + Math.round(100 * hechas / L.length) + '%"></i></div>' : '') + '</div>';
     if (!hay) h += '<div class="ms-toca"><h2>Aún no tienes receta</h2><p>Abre el enlace que te envió tu médico o escanea su código QR con la cámara.</p></div>';
     else if (debe.length) h += debe.map(function (x) { var tarde = min(hm) - min(x.hora) > 60;
         return '<div class="ms-toca ya"><small>' + (tarde ? 'Sin marcar · era a las ' : '⏰ Es hora · ') + x.hora + '</small><h2>' + esc(linea(x.m)) + '</h2>' + (x.m.ind ? '<p>' + esc(x.m.ind) + '</p>' : '') + (tarde ? '<p>Si no sabes qué hacer con esta toma, pregunta a tu médico.</p>' : '') + '<button type="button" class="btn" data-tomar="' + esc(x.r.id) + '">✅ Ya la tomé</button></div>'; }).join('');
@@ -140,6 +142,7 @@
       + (hay ? '<button type="button" class="btn2" data-pegar>📋 Pegar otra receta</button>' : '')
       + '<p class="ms-pie">Soy Max, un asistente automático de recetas, no una persona. ' + AVISO + ' Solo aviso con la app abierta.</p><p class="ms-pie"><a href="medico.html" target="_blank" rel="noopener">🩺 Prueba: pantalla del médico</a></p>';
     if (c.dataset.v !== h) { c.dataset.v = h; c.innerHTML = h; }
+    var clave = debe.map(function (x) { return x.r.id; }).join(); if (clave && clave !== c.dataset.debe) globo('Es hora de tu medicina: ' + debe[0].m.nombre + ', ' + debe[0].m.dosis + '.'); c.dataset.debe = clave;
   }
   function abrirPegar() {
     caja('📋 Pegar receta', '<form class="form" id="msPeg" autocomplete="off" novalidate><label for="mE">Pega aquí el enlace que te enviaron</label><input id="mE" inputmode="url"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Ver receta</button></form>');
@@ -147,10 +150,43 @@
       if (!m) { $('#msErr').textContent = 'Ese texto no es un enlace de receta.'; $('#msErr').hidden = false; return; } pendiente = m[1]; mostrarPendiente(); };
   }
 
+  /* ---------- Max flotante: saluda y dice la receta ---------- */
+  var yaHablo = false;
+  var tGlobo = null;
+  function globo(t) { var gl = $('#msGlobo'); if (!gl) return; gl.textContent = t; gl.hidden = false; clearTimeout(tGlobo); tGlobo = setTimeout(function () { gl.hidden = true; }, 7000); }
+  function frase() {
+    var S = H.S(), ahora = new Date(), hm = F.pad(ahora.getHours()) + ':' + F.pad(ahora.getMinutes()), n = (S.cfg && S.cfg.nombre) || '';
+    var L = vigentes(S, ahora).filter(function (x) { return !x.previa && !x.r.tomada; });
+    var debe = L.filter(function (x) { return x.hora <= hm; })[0], sig = L.filter(function (x) { return x.hora > hm; })[0], hola = 'Hola' + (n ? ' ' + n : '') + '. ';
+    function med(x) { return x.m.nombre + ', ' + x.m.dosis; }
+    if (!(S.meds || []).length) return hola + 'Soy Max, un asistente automático, no una persona. Abre el enlace o escanea el código de tu receta.';
+    if (debe) return hola + (min(hm) - min(debe.hora) > 60 ? 'Tienes una toma sin marcar, de las ' + debe.hora + ': ' : 'Es hora de tu medicina: ') + med(debe) + '.';
+    if (sig) return hola + 'Tu siguiente toma es a las ' + sig.hora + ': ' + med(sig) + '.';
+    return hola + 'Por hoy ya no tienes más tomas.';
+  }
+  function hablarMax() {
+    var v = g.AsisVoz, t = frase(), s = $('#msMax svg');
+    globo(t);
+    if (s) { s.classList.add('saluda'); setTimeout(function () { s.classList.remove('saluda'); }, 2600); }
+    if (v && H.S().cfg.voz !== 'no') v.hablar(t);
+  }
+  function ponerMax() {
+    var app = $('#app'); if (!app || $('#msFlota') || !g.AsisPersonaje) return;
+    var d = document.createElement('div'); d.id = 'msFlota';
+    d.innerHTML = '<p id="msGlobo" aria-live="polite" hidden></p><button type="button" id="msMax" aria-label="Escuchar a Max">' + g.AsisPersonaje.svg({ saco: '#f1f4f6' }) + '</button>';
+    app.appendChild(d);
+    var v = g.AsisVoz; if (v) { var antes = v.onHabla; v.onHabla = function (si) { if (antes) antes(si); if (si) yaHablo = true; var s = $('#msMax svg'); if (s) s.classList.toggle('habla', si); }; }
+    $('#msMax').onclick = hablarMax; $('#msGlobo').onclick = function () { this.hidden = true; };
+    hablarMax();
+    /* muchos teléfonos no dejan sonar la voz antes del primer toque: si no sonó, saluda al tocar */
+    var primer = function (e) { document.removeEventListener('pointerup', primer, true); if (!yaHablo && $('#ms').hidden && !(e.target.closest && e.target.closest('#msMax,button,a'))) hablarMax(); };
+    document.addEventListener('pointerup', primer, true);
+  }
+
   var quitada = null;
   function clic(e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.tomar) { marcar(H.S(), b.dataset.tomar); H.guardar(); pintarInicio(); return; }
+    if (b.dataset.tomar) { marcar(H.S(), b.dataset.tomar); H.guardar(); pintarInicio(); globo('Muy bien, anotado.'); if (g.AsisVoz && H.S().cfg.voz !== 'no') g.AsisVoz.hablar('Muy bien, anotado.'); return; }
     if (b.hasAttribute('data-pegar')) { abrirPegar(); return; }
     setTimeout(pintarInicio, 0);
     if (b.id === 'msCerrar' || b.hasAttribute('data-cerrar')) cerrar();
@@ -168,5 +204,5 @@
   tomarEnlace();
   g.addEventListener('hashchange', function () { tomarEnlace(); mostrarPendiente(); });
   g.MaxSalud = { AVISO: AVISO, CONSENTIMIENTO: '1.0-borrador', tomas: tomas, delDia: delDia, marcar: marcar, revisar: revisar, leerReceta: leerReceta, abrir: abrirLista, cerrar: cerrar, pintar: pintarInicio,
-    iniciar: function (h) { H = h; $('#ms').onclick = clic; var c = $('#msInicio'); if (c) { c.onclick = clic; pintarInicio(); setInterval(pintarInicio, 5000); document.addEventListener('visibilitychange', pintarInicio); } setTimeout(mostrarPendiente, 600); } };
+    iniciar: function (h) { H = h; $('#ms').onclick = clic; var c = $('#msInicio'); if (c) { c.onclick = clic; pintarInicio(); ponerMax(); setInterval(pintarInicio, 5000); document.addEventListener('visibilitychange', pintarInicio); } setTimeout(mostrarPendiente, 600); } };
 })(window);
