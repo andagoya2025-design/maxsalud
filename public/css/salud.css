@@ -92,3 +92,21 @@ body{background:#e8f1f0}
 @media print{body.ms-imprime>*:not(#ms){display:none!important}body.ms-imprime #ms{position:static!important;background:#fff!important;display:block!important}body.ms-imprime #ms .d3caja{max-height:none!important;overflow:visible!important;box-shadow:none!important}body.ms-imprime .ms-nop,body.ms-imprime #msCerrar{display:none!important}}
 #ms{z-index:50}
 @media (max-width:359px){#msNav{padding-left:0;padding-right:0}#msNav button{font-size:11.5px;letter-spacing:-.2px}}
+/* 1.8 · Max movible; el estado va pequeño debajo de él, sin barra que tape */
+#msCol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;pointer-events:none}
+#msMax{touch-action:none;pointer-events:auto}
+#app>#msFlota{bottom:calc(64px + env(safe-area-inset-bottom));right:6px;left:auto}
+#app>#msFlota.izq{right:auto;left:6px;flex-direction:row-reverse}
+@media(min-width:620px){#app>#msFlota{right:calc(50% - 300px)}#app>#msFlota.izq{right:auto;left:calc(50% - 300px)}}
+#msFlota.izq #msGlobo{border-radius:18px 18px 18px 4px}
+#msGlobo{max-width:200px;font-size:13px;max-height:130px;overflow:auto}
+#msCol #msEstado{position:static;pointer-events:auto;flex-direction:column;justify-content:center;gap:4px;width:112px;margin:0;padding:6px;border-radius:14px;font-size:12px;line-height:1.25;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
+#msCol #msEstado[hidden]{display:none}
+#msCol #msEstado button{width:100%;min-height:40px;padding:6px;font-size:12px}
+body.ms-abierto #app>#msFlota{top:6px;bottom:auto!important;left:6px;right:auto;z-index:55;flex-direction:row-reverse}
+body.ms-abierto #msMax{width:40px;height:86px;animation:none}
+body.ms-abierto #msGlobo{display:none}
+body.ms-abierto #msCol{flex-direction:row;align-items:center}
+body.ms-abierto #msCol #msEstado{width:170px}
+body.ms-abierto #msCol #msEstado button{min-height:36px}
+body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
