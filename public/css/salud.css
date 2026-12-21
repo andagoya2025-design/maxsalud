@@ -59,3 +59,10 @@ body{background:#e8f1f0}
 .ms-escribir{background:none;border:0;color:#0f6b62;text-decoration:underline;font-size:14px;min-height:36px;cursor:pointer}
 /* las filas atrasadas llevan el botón debajo, a la izquierda, para que Max no lo tape */
 .ms-fila{flex-direction:column;align-items:flex-start}
+/* 1.5 */
+.ms-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.ms-chips button{border:1.5px solid #9fd3cb;background:#fff;color:#0f6b62;border-radius:999px;padding:8px 12px;font-size:13px;min-height:40px;cursor:pointer}
+#ms .ms-ya{display:flex;gap:8px;align-items:center;font-size:14px}#ms .ms-ya input{width:auto;flex:none}
+.ms-veras{margin:6px 0;font-weight:700;color:#0f6b62}
+.ms-rutina{background:#eef8f6;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.ms-rutina b{width:100%}.ms-rutina label{font-size:13px}
+.ms-toca .btn2[data-luego]{width:100%;margin-top:8px}
+#ms .ms-gcal{display:block;box-sizing:border-box;width:100%;text-align:center;text-decoration:none;padding:12px;margin:6px 0;overflow-wrap:anywhere}
