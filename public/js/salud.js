@@ -244,9 +244,12 @@
   var yaHablo = false;
   var tGlobo = null;
   function globo(t) { var gl = $('#msGlobo'); if (!gl) return; gl.textContent = t; gl.hidden = false; clearTimeout(tGlobo); tGlobo = setTimeout(function () { gl.hidden = true; }, 7000); }
-  function med(x) { return x.m.nombre + ', ' + x.m.dosis; }
+  /* al hablar: «1 tableta» se dice «una tableta», «1 óvulo» «un óvulo» (en pantalla se ve igual que en la receta) */
+  var FEM = /^(tableta|capsula|aplicacion|pastilla|ampolla|inyeccion|gota|dosis|cucharada|cucharadita|pomada|crema|toma|unidad|inhalacion)/;
+  function dosisH(d) { return String(d || '').replace(/^\s*1\s+(\S+)/, function (t, w) { return (FEM.test(plano(w)) ? 'una ' : 'un ') + w; }); }
+  function med(x) { return x.m.nombre + ', ' + dosisH(x.m.dosis); }
   function indicacion(m) { var t = (m.ind || '').replace(/\.?\s*cantidad:.*$/i, '').trim(); return t ? t.replace(/\.$/, '') + '.' : ''; }
-  function momento(x) { var v = via(x.m), dosis = x.m.dosis ? ', ' + x.m.dosis : '';
+  function momento(x) { var v = via(x.m), dosis = x.m.dosis ? ', ' + dosisH(x.m.dosis) : '';
     if (v[0] === 'inyeccion') return 'Le corresponde su inyección de ' + corto(x) + dosis + '. Que se la aplique personal de salud';
     return 'Es momento de ' + v[2] + (v[0] === 'gotas' ? ' sus gotas de ' : ' su ') + (v[0] === 'gotas' ? corto(x).replace(/\s*gotas\s*/i, ' ').trim() : corto(x)) + (v[0] === 'oral' && x.m.dosis ? dosis : ''); }
   function pospuesta(x) { var t = (H.S().luego || {})[F.iso(new Date()) + '|' + x.r.id]; return t && t > Date.now() ? t : 0; }
@@ -265,7 +268,7 @@
   /* cuánto lleva una dosis sin marcar, dicho como una persona */
   function cuanto(x) { var a = new Date(), d = a.getHours() * 60 + a.getMinutes() - min(x.hora), h = Math.floor(d / 60), m = d % 60; return (h ? h + (h === 1 ? ' hora' : ' horas') + (m ? ' y ' : '') : '') + (m || !h ? m + ' minutos' : ''); }
   function atraso(x) { var a = new Date(); return a.getHours() * 60 + a.getMinutes() - min(x.hora); }
-  function eraA(x) { return corto(x) + ', ' + x.m.dosis + ', era ' + aLa(x.hora) + '. Lleva ' + cuanto(x) + ' de atraso y no está marcada.'; }
+  function eraA(x) { return corto(x) + ', ' + dosisH(x.m.dosis) + ', era ' + aLa(x.hora) + '. Lleva ' + cuanto(x) + ' de atraso y no está marcada.'; }
   function deLas(x) { return corto(x) + ' de ' + decirHora(x.hora).replace(/^el /, 'del ').replace(/^de del /, 'del '); }
   var yaPregunte = '';
   function preguntarUna(L) { var k = F.iso(new Date()) + L.map(function (x) { return x.r.id; }).join(); if (k === yaPregunte) return false; yaPregunte = k; return true; }
@@ -341,7 +344,9 @@
   function diaTxt(d) { return d.getDate() + ' de ' + F.MESES[d.getMonth()]; }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function horasTxt(m) { return m.cada ? 'cada ' + m.cada + ' horas' : juntar(m.horas.map(aLa)); }
-  function fichaMed(m) { return m.nombre + ', ' + m.dosis + (m.via ? ', ' + m.via : '') + ', ' + horasTxt(m) + (m.dias ? ', hasta el ' + diaTxt(fechaFin(m)) : '') + '.' + (m.ind ? ' ' + m.ind + '.' : ''); }
+  function fichaMed(m) { return m.nombre + ', ' + dosisH(m.dosis) + (m.via ? ', ' + m.via : '') + ', ' + horasTxt(m) + (m.dias ? ', hasta el ' + diaTxt(fechaFin(m)) : '') + '.' + (m.ind ? ' ' + String(m.ind).replace(/\.+\s*$/, '') + '.' : ''); }
+  /* cuando preguntan cómo tomarla: solo lo que escribió el médico en la receta, sin recomendar nada */
+  function soloInd(m) { var t = indicacion(m), c = corto({ m: m }); return t ? 'Según su receta, ' + c + ': ' + t.charAt(0).toLowerCase() + t.slice(1) : 'Su receta no indica nada más para ' + c + '. Pregúntele a su médico o farmacéutico.'; }
   function duracion(m) { if (!m.dias) return m.nombre + ': su receta no indica hasta cuándo. Consulte a su médico.';
     var q = Math.round((fechaFin(m).getTime() - new Date(F.iso(new Date()) + 'T12:00:00').getTime()) / 86400000);
     return m.nombre + ': son ' + m.dias + (m.dias === 1 ? ' día' : ' días') + ', hasta el ' + diaTxt(fechaFin(m)) + '. ' + (q < 0 ? 'Ya terminó.' : q === 0 ? 'Hoy es el último día.' : q === 1 ? 'Le queda 1 día después de hoy.' : 'Le quedan ' + q + ' días después de hoy.'); }
@@ -366,7 +371,7 @@
   function atrasadas(L) { var ya = horaYa(); return L.filter(function (x) { return !x.r.tomada && min(ya) - min(x.hora) > 60; }); }
   function quedaron(T) { return T.length ? ['Sin marcar ' + (T.length === 1 ? 'quedó: ' : 'quedaron: ') + nombres(T) + '.'] : []; }
   function pendientesHoy(L) { var ya = horaYa(), ahora = L.filter(function (x) { return !x.r.tomada && x.hora <= ya && min(ya) - min(x.hora) <= 60; }), luego = L.filter(function (x) { return !x.r.tomada && x.hora > ya; });
-    var P = ahora.map(function (x) { return atraso(x) > 10 ? eraA(x) : 'Ahora le corresponde ' + corto(x) + ', ' + x.m.dosis + '.'; });
+    var P = ahora.map(function (x) { return atraso(x) > 10 ? eraA(x) : 'Ahora le corresponde ' + corto(x) + ', ' + dosisH(x.m.dosis) + '.'; });
     if (luego.length) P = P.concat([ahora.length ? 'Después:' : 'Le falta:'], porHora(luego)); else if (!ahora.length) P.push('Por hoy no tiene más dosis.');
     return P.concat(quedaron(atrasadas(L))); }
   function deHoy(L) { if (!L.length) return ['Hoy no tiene dosis.'];
@@ -431,7 +436,7 @@
       return r(['La receta que tengo cargada tiene ' + (cargadas.length === 1 ? 'un medicamento' : cargadas.length + ' medicamentos') + ': ' + juntar(cargadas.map(function (m) { return corto({ m: m }); })) + '.', 'Si en su receta de papel hay otro, pida a su médico que se la envíe de nuevo.']); }
     /* quiere oír la receta: se muestra y se lee completa */
     if (cargadas.length && !/(hasta cuando|cuantos dias|peg|cumpl|\btome\b|toca)/.test(n) && (/\breceta\b.*\b(completa|entera|toda)\b|\b(completa|toda|entera)\b.*\breceta\b/.test(n) || /\b(lee|leer|leeme|lea|leame|dame|dar|deme|darme|dime|digame|quiero)\b.*\breceta\b/.test(n) && !/\b(ver|veo|muestr\w+|mostr\w+|ensen\w+|abr\w+)\b/.test(n))) {
-      return { p: ['Su receta tiene ' + (cargadas.length === 1 ? 'un medicamento.' : cargadas.length + ' medicamentos.')].concat(cargadas.map(fichaMed), ['Eso es todo lo que tiene cargado.']), ver: true }; }
+      return { p: ['Su receta tiene ' + (cargadas.length === 1 ? 'un medicamento: ' : cargadas.length + ' medicamentos: ') + juntar(cargadas.map(function (m) { return corto({ m: m }); })) + '.', 'Aquí la tiene en la pantalla, completa.', 'Para hoy:'].concat(L.length ? pendientesHoy(L) : ['Hoy no tiene dosis.'], ['Si quiere el detalle de una medicina, dígame su nombre.']), ver: true }; }
     if (n.split(' ').length < 6 && /\b(gracias|chao|chau|adios|callate|silencio|eso es todo|eso seria todo|nada mas|ya nada|hasta luego|hasta manana|nos vemos)\b/.test(n)) return r(['Con gusto. Que se sienta bien.'], true);
     if (/^(para|basta|detente|stop|ya)$/.test(n)) return r([], true);
     if (/^(como (estas|esta|le va|te va)|que tal)\b/.test(n) && n.split(' ').length < 5) return r(['Muy bien, gracias. ¿Y usted? Si quiere, le digo qué le corresponde ahora.']);
@@ -441,6 +446,10 @@
     if (/^(y )?(que mas|que otra cosa|algo mas)( tengo| me (toca|falta)| hay| debo)?( hoy)?( tomar)?$/.test(n)) return r(pendientesHoy(L));
     if (/^(hola|buen(os)? dias?|buenas( tardes| noches)?|oiga|oye)( hola| max| doctor| como (esta|estas))*$/.test(plano(texto))) { espera = 'ahora'; var hn = new Date().getHours(), nm = (S.cfg && S.cfg.nombre) || ''; return r([(hn < 12 ? 'Buenos días' : hn < 19 ? 'Buenas tardes' : 'Buenas noches') + (nm ? ', ' + nm : '') + '. ¿Le digo lo que le corresponde ahora?']); }
     if (/\b(me (duele|siento|cayo|dio|arde|pica|mareo)|me estoy sintiendo|tengo (dolor|fiebre|mareo|nausea|alergia)|mareado|mareada|mareo|nauseas?|vomit\w*|fiebre)\b/.test(n)) { espera = 'sintoma'; return r(['Lamento que se sienta así.', '¿Es algo fuerte o que empezó de golpe, como dificultad para respirar, dolor en el pecho o hinchazón?']); }
+    /* «¿con el estómago lleno?», «¿después de comer?»: se lee lo que dice la receta; no se aconseja */
+    if ((S.meds || []).length && /(estomago|alimento|comida|comer|comiendo|ayunas|lleno|vacio|con agua|con leche)/.test(n) && /(tomo|tomar|toma|tomarlo|tomarla|aplico|uso|pongo|como|cuando|antes|despues|con)/.test(n) && !/(alcohol|cerveza|embaraz|mezcl|puedo)/.test(n)) {
+      var ql = meds.length ? meds : (antes.length ? antes : S.meds); if (meds.length) foco = meds;
+      return r(ql.map(soloInd).concat(['Eso es lo que dice su receta. Si tiene dudas, pregunte a su médico o farmacéutico.'])); }
     /* lo que no puede contestar */
     if (/(para que (es|sirve|me|son|la|lo)|que hace|puedo (tomar|mezclar|dejar|suspender|cambiar|partir|beber|comer|manejar|tener)|puedo .*(junto|con alcohol|embaraz)|que pasa si|debo (dejar|suspender|tomar otra)|doble|me olvide|se me (paso|olvido)|me (duele|siento|cayo|dio|arde|pica)|mareo|nausea|vomit|fiebre|efectos|contraindic|embaraz|alcohol|cerveza|otra medicina|es (bueno|malo|fuerte)|cambia(r|me)? de )/.test(n)) return r(['Eso no se lo puedo indicar: solo llevo el registro de su receta. Consulte a su médico o farmacéutico.']);
     if (/^(deshacer|deshaz|desmarca|me equivoque|quita(r)? eso|no era|borra eso)/.test(n)) { if (!marcadas.length) return r(['No tengo nada que deshacer.']);
