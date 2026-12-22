@@ -397,13 +397,19 @@
     return M.filter(function (m) { var d = plano(m.nombre + ' ' + (m.dosis || '') + ' ' + (m.via || '')); return f.some(function (x) { return x[1].test(d); }); }); }
   function blancos(n, nom, M) { var t = nom.slice(); porForma(n, M).forEach(function (m) { if (t.indexOf(m) < 0) t.push(m); }); return t; }
   var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  function horasCorto(m) { if (sinFreno('horascorto') || m.cada || m.horas.length < 4) return horasTxt(m); var d = min(m.horas[1]) - min(m.horas[0]);
+    for (var i = 2; i < m.horas.length; i++) if (min(m.horas[i]) - min(m.horas[i - 1]) !== d) return horasTxt(m);
+    return d > 0 && d % 60 === 0 ? 'cada ' + (CUANTAS[d / 60] || d / 60) + ' horas, desde ' + decirHora(m.horas[0]) + ' hasta ' + decirHora(m.horas[m.horas.length - 1]) : horasTxt(m); }
   function vecesTxt(m) { if (m.cada) return 'cada ' + m.cada + ' horas'; var k = m.horas.length; return m.dias === 1 && k === 1 ? 'una sola dosis' : k === 1 ? 'una vez al día' : (CUANTAS[k] || k) + ' veces al día'; }
-  function entender(texto) { var o = entender0(texto); try { if (!sinFreno('repetir') && o && o.p && o.p.length && !/^(repite|repiteme|repitelo|repitela|otra vez|mas despacio|dilo|como dijiste|que dijiste|que dijo)/.test(limpiar(texto))) ultimaResp = o.p; } catch (e) {} return o; }
+  function entender(texto) { var o = entender0(texto); try { if (!sinFreno('repetir') && o && o.p && o.p.length && !/^(repite|repiteme|repitelo|repitela|otra vez|dime otra vez|mas despacio|dilo|como dijiste|que dijiste|que dijo|perdon|disculpa|no te escuche|no te oi|mande|eh$)/.test(limpiar(texto))) ultimaResp = o.p; } catch (e) {} return o; }
   function entender0(texto) {
     var n = limpiar(texto), S = H.S(), meds = nombrada(n), L = hoyL(), ya = horaYa(), debe = L.filter(function (x) { return !x.r.tomada && x.hora <= ya; }), antes = foco, eraCual = esperaCual;
     function r(p, fin) { return { p: p, fin: !!fin }; }
     esperaCual = false;
     if (!sinFreno('dosisatras') && /\bque dosis\b.*\b(atras\w*|pendient\w*|falt\w*|sin marcar|olvid\w*)\b/.test(n)) n = 'que me falta';
+    if (!sinFreno('cuantasson') && /^cuantas son (las|mis) (medicinas|medicamentos|pastillas)$/.test(n)) n = 'cuantas medicinas tengo';
+    if (!sinFreno('cuantasson') && /^(tengo|son|eran|deben ser|tiene) (cuatro|cinco|seis|siete|tres|dos|[2-9]) (medicinas|medicamentos|pastillas)( no)?$|^dime las (tres|cuatro|cinco|seis|siete)$/.test(n)) n = 'cuantas medicinas tengo';
+    if (!sinFreno('repitede') && /^(repite|repiteme|dime) (lo|eso) de (.+)$/.test(n)) n = 'que me toca ' + /^(?:repite|repiteme|dime) (?:lo|eso) de (.+)$/.exec(n)[1];
     var trasPregunta = preguntado, ofrecido = espera; preguntado = false; espera = '';
     if (trasPregunta && /^(si|sii|claro|ya|si ya|aja|correcto)( (la|las|lo|los))?( (tome|tomamos))?$/.test(n)) { var at = debe.filter(function (x) { return min(ya) - min(x.hora) > 60; }); if (at.length === 1) return r(anotar(at)); if (at.length) { esperaCual = true; return r(['¿Cuáles? Diga «todas» o el nombre.']); } }
     var debidas = debe, noTodas = /\b(las|los) (otras|otros|demas)\b.*\bno\b/.test(n), siOtras = /\b(las|los) (otras|otros|demas)\b.*\bsi\b/.test(n);
@@ -424,13 +430,16 @@
     if (!sinFreno('despedida') && /^(chao|chau|adios|hasta luego|hasta manana|nos vemos)$/.test(n)) return r(['Hasta luego.'], true);
     if (!sinFreno('volumen') && /(mas fuerte|mas alto|sube (el )?volumen|subir (el )?volumen|no te oigo|no se oye|no te escucho|casi no se oye)/.test(n) && !/\bme (escuchas|oyes)\b/.test(n)) return r(['Suba el volumen de su teléfono con los botones del lado.']);
     if (!sinFreno('volumen') && /(mas bajo|baja (el )?volumen|bajar (el )?volumen|mas bajito)/.test(n)) return r(['Baje el volumen de su teléfono con los botones del lado.']);
-    if (!sinFreno('repetir') && /^(repite|repiteme|repitelo|repitela|otra vez|mas despacio|dilo (otra vez|de nuevo)|como dijiste|que dijiste|que dijo)$/.test(n)) return r(ultimaResp.length ? ultimaResp : relato());
+    if (!sinFreno('repetir') && /^(repite|repiteme|repitelo|repitela|otra vez|dime otra vez|mas despacio|dilo (otra vez|de nuevo)|como dijiste|que dijiste|que dijo|perdon( que dijiste)?|disculpa( que dijiste)?|no te (escuche|oi)|no (te )?oi bien|mande|eh|como)$/.test(n)) return r(ultimaResp.length ? ultimaResp : relato());
     if (!sinFreno('quehago') && /(que (hago|debo hacer|hacemos)|y ahora que|que se hace)\b.*(con (eso|esa|esas|esos|ellas|ellos|las que|la que|las dosis|la dosis)|si no (he |las |la )?(cumpli|tome|marque)|atrasad|olvid|no (las |la )?tome|no (he )?cumplid)|^que hago con (las|la|esa|eso)\b/.test(n)) return r(['Qué hacer con una dosis atrasada se lo dice su médico o su farmacéutico.', 'Yo no cambio su receta ni le digo si tomarla.']);
     if (!sinFreno('porquesin') && /por que (quedaron|quedan|estan|hay|salen|tengo|me salen).*(sin marcar|atrasad|pendiente)|por que.*sin marcar/.test(n)) return r(debe.length ? ['Quedan sin marcar porque no me avisó que las cumplió. Yo solo sé lo que usted me dice.'].concat(resumenDebe(debe)) : ['No tiene nada sin marcar.']);
-    if (!sinFreno('deque') && /\bde que (es|son|sirve|sirven)\b|contra que (es|sirve)|que (cura|trata|enfermedad)/.test(n)) return r(['Para qué sirve cada medicina se lo explica su médico o su farmacéutico.', 'Yo solo llevo el registro de su receta.']);
-    var vent = /(en|dentro de) (una|1|dos|2|tres|3|media) horas?|en (15|30|45|60|90) minutos|en media hora/.exec(n);
+    if (!sinFreno('deque') && (/\bde que (es|son|sirve|sirven)\b|contra que (es|sirve)|que (cura|trata|enfermedad)/.test(n) || (meds.length && /^que (es|son) (el|la|los|las|mi|mis)\b/.test(n)))) return r(['Para qué sirve cada medicina se lo explica su médico o su farmacéutico.', 'Yo solo llevo el registro de su receta.']);
+    if (!sinFreno('rato') && /(dentro de un rato|en un rato|en un ratito|en un momento|mas rato)/.test(n) && /(que|cual).*(toca|tengo|sigue|hay)/.test(n)) { var fr = L.filter(function (x) { return !x.r.tomada && x.hora > ya; });
+      return r(fr.length ? ['Lo siguiente es ' + aLa(fr[0].hora) + ': ' + juntar(fr.filter(function (x) { return x.hora === fr[0].hora; }).map(corto)) + '.'] : ['Por hoy no tiene más dosis.']); }
+    if (!sinFreno('quedahoy') && /^(y )?(que|cuales?) (me )?(queda|quedan)( por| para)? hoy$|^que me queda por (hacer|tomar|poner)( hoy)?$/.test(n)) return r(pendientesHoy(L));
+    var vent = /(en|dentro de) (la )?(proxima|siguiente) hora|(en|dentro de) (una|1|dos|2|tres|3|media) horas?|en (15|30|45|60|90) minutos|en media hora/.exec(n);
     if (!sinFreno('enunahora') && vent && /(que|cual|tengo|toca|hay|me toca)/.test(n) && !/(tome|puse|aplique)/.test(n)) {
-      var W = /media/.test(vent[0]) ? 30 : /(15|30|45|60|90) min/.test(vent[0]) ? +/(\d+) min/.exec(vent[0])[1] : /(dos|2)/.test(vent[0]) ? 120 : /(tres|3)/.test(vent[0]) ? 180 : 60;
+      var W = /proxima|siguiente/.test(vent[0]) ? 60 : /media/.test(vent[0]) ? 30 : /(15|30|45|60|90) min/.test(vent[0]) ? +/(\d+) min/.exec(vent[0])[1] : /(dos|2)/.test(vent[0]) ? 120 : /(tres|3)/.test(vent[0]) ? 180 : 60;
       var vL = L.filter(function (x) { return !x.r.tomada && min(x.hora) > min(ya) && min(x.hora) <= min(ya) + W; });
       if (vL.length) return r(porHora(vL));
       var fu = L.filter(function (x) { return !x.r.tomada && x.hora > ya; });
@@ -452,13 +461,13 @@
     if (!sinFreno('apagaralarma') && /(apaga|quita|silencia|desactiva|cancela)\w* (las |los |el |la )?(alarmas?|avisos?|recordatorios?|sonido)/.test(n)) return r(['No puedo apagar los avisos desde aquí.', 'Puede silenciar su teléfono o cerrar la aplicación.']);
     if (!sinFreno('borrarvoz') && /^(borra|elimina|quita|saca)(me)? (todo|todas|todos|la receta|mis datos|la medicina|las medicinas|las pastillas)$/.test(n)) return r(['No borro nada por voz.', 'Para quitar sus datos use «Borrar mis datos» en la aplicación.']);
     var tg = blancos(n, meds, S.meds || []);
-    if (!sinFreno('cuandohora') && tg.length && /(a que hora|cuando|que horas?)\b/.test(n) && !/(tome|puse|aplique|ayer|manana|marque|cumpli)/.test(n)) { foco = tg;
-      return r(tg.map(function (m) { return corto({ m: m }) + ': ' + horasTxt(m) + (m.dias === 1 ? ', una sola dosis' : m.dias ? ', hasta el ' + diaTxt(fechaFin(m)) : '') + '.'; })); }
+    if (!sinFreno('cuandohora') && tg.length && (/(a que hora|cuando|que horas?)\b/.test(n) || (!sinFreno('metoca') && /\b(me )?toca\b/.test(n) && !/(ahora|ahorita|ya|hoy|esta|ma[nñ]ana)/.test(n))) && !/(tome|puse|aplique|ayer|manana|marque|cumpli)/.test(n)) { foco = tg;
+      return r(tg.map(function (m) { return corto({ m: m }) + ': ' + horasCorto(m) + (m.dias === 1 ? ', una sola dosis' : m.dias ? ', hasta el ' + diaTxt(fechaFin(m)) : '') + '.'; })); }
     if (!sinFreno('veces') && /(cuantas veces( al dia| por dia| tengo| se toma| lo tomo)?|cada cuanto|cuantas dosis (al|por) dia)/.test(n) && !/(tome|puse|aplique|hoy)/.test(n)) { var tv = tg.length ? tg : (S.meds || []); if (tg.length) foco = tg;
-      return r(tv.map(function (m) { return corto({ m: m }) + ': ' + vecesTxt(m) + (m.cada ? '' : ' (' + horasTxt(m) + ')') + '.'; })); }
-    if (!sinFreno('comosetoma') && tg.length && /^(y )?como (se |me |la |lo |las |los )?(tomo|toma|pongo|pone|aplico|aplica|uso|usa|inserto|coloco|tomar|poner|aplicar)\b/.test(n)) { foco = tg;
+      return r(tv.map(function (m) { return corto({ m: m }) + ': ' + vecesTxt(m) + (m.cada ? '' : ' (' + horasCorto(m) + ')') + '.'; })); }
+    if (!sinFreno('comosetoma') && tg.length && (/^(y )?como (se |me |la |lo |las |los )?(tomo|toma|pongo|pone|aplico|aplica|uso|usa|inserto|coloco|tomar|poner|aplicar)\b/.test(n) || /\bcon que (se )?(toma|pone|aplica|usa)\b/.test(n))) { foco = tg;
       return r(tg.map(function (m) { return corto({ m: m }) + ': ' + (m.via ? m.via + ', ' : '') + dosisH(m.dosis) + '. ' + (m.ind ? String(m.ind).replace(/\.+\s*$/, '') + '.' : 'Su receta no añade otra indicación.'); })); }
-    if (!sinFreno('duracion2') && (S.meds || []).length && /(por cuantos dias|cuanto dura|cuanto tiempo (dura|tengo|debo)|cuando termina|que me falta para terminar|cuanto me falta para terminar|cuantos dias me (faltan|quedan)|hasta cuando)/.test(n) && !/(tome|puse|aplique)/.test(n)) { var td = (tg.length ? tg : S.meds).filter(function (m) { return m.dias; });
+    if (!sinFreno('duracion2') && (S.meds || []).length && (/(por cuantos dias|cuanto dura|cuanto tiempo (dura|tengo|debo)|cuando termina|que me falta para terminar|cuanto me falta para terminar|cuantos dias me (faltan|quedan)|hasta cuando)/.test(n) || (!sinFreno('cuantosdias') && tg.length && /\bcuantos dias\b/.test(n))) && !/(tome|puse|aplique)/.test(n)) { var td = (tg.length ? tg : S.meds).filter(function (m) { return m.dias; });
       if (td.length) { if (tg.length) foco = tg; var fin_ = td.map(function (m) { return diaTxt(fechaFin(m)); }), mx = td.reduce(function (a, m) { return fechaFin(m) > a ? fechaFin(m) : a; }, fechaFin(td[0])), hoy0 = new Date(F.iso(new Date()) + 'T12:00:00'), qd = Math.round((mx.getTime() - hoy0.getTime()) / 86400000);
         var multi = td.filter(function (m) { return m.dias > 1; }), same = multi.every(function (m) { return diaTxt(fechaFin(m)) === diaTxt(fechaFin(multi[0])); });
         var tl = qd < 0 ? 'Ya terminó.' : qd === 0 ? 'Hoy es el último día.' : qd === 1 ? 'Le queda 1 día después de hoy.' : 'Le quedan ' + qd + ' días después de hoy.';
@@ -480,8 +489,9 @@
       var hechas_ = L.filter(function (x) { return x.r.tomada; });
       return r(hechas_.length ? ['Hoy ha marcado: ' + juntar(hechas_.map(deLas)) + '.'].concat(debe.length ? ['Sin marcar: ' + nombres(debe) + '.'] : []) : ['Todavía no ha marcado ninguna dosis hoy.']); }
     var hA = horaA(n);
-    if (!sinFreno('porhora') && hA && /^(y )?(que|cual|cuales)\b/.test(n) && /\b(tengo|toca|hay|me toca|corresponde|aplico|tomo)\b/.test(n)) {
-      var enH = L.filter(function (x) { return hA(x.hora); });
+    var hX = hA || (/\b(la|las) de las?\b/.test(n) && horaDicha(n));
+    if (!sinFreno('porhora') && hX && !/(tome|puse|aplique|marque|cumpli|manana)/.test(n) && ((/\b(que|cual|cuales)\b/.test(n) && /\b(tengo|toca|hay|corresponde|aplico|tomo|sigue)\b/.test(n)) || /^y (la|las) de las?\b/.test(n))) {
+      var enH = L.filter(function (x) { return hX(x.hora); });
       return r(enH.length ? porHora(enH) : ['A esa hora no tiene dosis.'].concat(L.filter(function (x) { return !x.r.tomada && x.hora > ya; }).length ? ['Lo que sigue es ' + aLa(L.filter(function (x) { return !x.r.tomada && x.hora > ya; })[0].hora) + '.'] : [])); }
     if (!sinFreno('aldia') && /^(ya )?(estoy|voy) (al dia|bien)( con (mis|las) (medicinas|dosis|pastillas))?$/.test(n))
       return r(debe.length ? resumenDebe(debe) : ['Sí, está al día con lo que ya le tocaba.']);
@@ -509,7 +519,7 @@
     if (/(en (10|diez) minutos|en un (rato|momento|ratito)|mas tarde (la )?(tomo|avisame|recuerdame)|recuerdame(lo)? (mas tarde|despues|luego)|avisame (mas tarde|despues|luego)|posponlo|posponer|pospon)/.test(n)) { var pp = debe.filter(function (x) { return min(ya) - min(x.hora) <= 60; }); return r(pp.length ? posponer(pp) : ['Ahora no tiene ninguna dosis para posponer.']); }
     if (/como (lo )?(sabe|sabes|supo|se entera|va a saber)|quien le (dijo|conto)|como sabe (si|que)/.test(n)) return r(['Solo lo sé por lo que usted me confirma: al tocar «Listo» o al decirme «ya la tomé».', 'Yo no puedo ver si usted la tomó.']);
     if (/(como (voy|he ido|me fue)|mi (avance|historial|progreso|cumplimiento)|esta semana|cuant\w+ (he )?cumpli)/.test(n)) return r(semana());
-    var si = /^(si|sii+|claro|por favor|si por favor|si claro|bueno|ya|dale|a ver|si dime|si digame|si quiero)$/.test(plano(texto)), no = /^((por (el momento|ahora|hoy)|de momento|por lo pronto) )?(ya )?(no|nada)( (no|nada|mas|gracias|por (el momento|ahora|hoy)|todavia))*$/.test(n) && !/todavia$/.test(n) || /^(eso es todo|por ahora no gracias)$/.test(n);
+    var si = /^(si|sii+|claro|por favor|si por favor|si claro|bueno|ya|dale|a ver|si dime|si digame|si quiero|ok|okey|okay|vale|perfecto|de acuerdo|esta bien|adelante|dime|digame|empieza|claro que si)$/.test(plano(texto)), no = /^((por (el momento|ahora|hoy)|de momento|por lo pronto) )?(ya )?(no|nada)( (no|nada|mas|gracias|por (el momento|ahora|hoy)|todavia))*$/.test(n) && !/todavia$/.test(n) || /^(eso es todo|por ahora no gracias)$/.test(n);
     if (ofrecido === 'sintoma') {
       if (/^(no|no mucho|no tanto|no muy fuerte|es leve|leve|poco|un poco|poquito|algo|suave|no es (fuerte|grave|mucho|tan fuerte))$/.test(n) || /^(no )?(es |esta )?(leve|suave)\b/.test(n)) return r(['De acuerdo. Yo no puedo saber a qué se debe.', 'Comuníquese hoy con su médico antes de cambiar algo. Si empeora, llame al 911.']);
       if (si || /^no (se|lo se)$/.test(n) || (!/^no\b/.test(n) && /\b(mucho|fuerte|bastante|demasiado|grave|horrible|peor)\b/.test(n))) return urgente(); }
@@ -517,6 +527,7 @@
     if (ofrecido === 'leer' && si) return r(S.meds.map(fichaMed));
     if (ofrecido === 'mas' && si) return r(['Dígame.']);
     if (ofrecido && no && !trasPregunta) return r([ofrecido === 'leer' ? 'Muy bien. Puede verla en «Mi receta».' : 'Muy bien. Que tenga un buen día.'], true);
+    if (!sinFreno('okay') && !ofrecido && !trasPregunta && /^(ok|okey|okay|vale|entendido|perfecto|de acuerdo|excelente|muy bien|esta bien|bien|comprendo|ya veo|bueno|claro)$/.test(n)) return r(['Muy bien. Aquí estoy si me necesita.'], true);
     if (no) return r(['Muy bien. Aquí estoy si me necesita.'], true);
     if (!n) return { p: ['Disculpe, no le escuché bien.'], no: true };
     /* primero lo urgente */
@@ -581,7 +592,7 @@
       if (distintas.length > 1) { esperaCual = true; return r(['¿Cuál de ellos? Tiene pendientes: ' + distintas.join(', ') + '.']); }
       return r(anotar([c[c.length - 1]]));
     }
-    if (/\b(repite|repetir|repiteme|otra vez|como dijiste|no oi|no escuche|mas despacio)\b/.test(n)) return r(ultimoRelato.length ? ultimoRelato : relato());
+    if (/\b(repite|repetir|repiteme|otra vez|como dijiste|no oi|no escuche|mas despacio)\b/.test(n)) return r(ultimaResp.length ? ultimaResp : ultimoRelato.length ? ultimoRelato : relato());
     if (/(cambia|mueve|pon)(me|la|lo)? (la )?hora|recuerdame|avisame|pon(me)? (una )?alarma/.test(n)) return r(['Yo aviso a las horas de su receta, con la aplicación abierta. Para otra hora use la alarma de su teléfono y confírmelo con su médico.']);
     var todo = sobre.length ? sobre : S.meds;
     if (/(hasta cuando|cuantos dias|cuanto tiempo|cuando (termino|acabo|se acaba)|termina|cuanto(s)? (me )?(falta|queda)n? (de )?(tratamiento|dias))/.test(n)) return r(todo.map(duracion));
