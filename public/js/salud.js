@@ -74,7 +74,7 @@
       var R = { id: txt(j.id, 40), vence: esDia(j.vence) ? j.vence : '', paciente: txt(j.paciente, 60), medico: txt(j.medico, 60), consultorio: txt(j.consultorio, 60), fecha: esDia(j.fecha) ? j.fecha : '', huella: huella(cod), meds: [] };
       for (var k = 0; k < j.meds.length; k++) {
         var x = j.meds[k] || {}, r = revisar({ nombre: x.n, dosis: x.d, via: x.via, ind: x.ind, cada: x.cada, horas: Array.isArray(x.horas) ? x.horas.map(String) : [], desde: x.desde || R.fecha, dias: x.dias });
-        if (r.error) return { error: r.error }; R.meds.push(r.m);
+        if (r.error) return { error: r.error }; if (x.cant != null && String(x.cant).trim() && !sinFreno('cant')) r.m.cant = txt(String(x.cant), 40); R.meds.push(r.m);
       }
       return { r: R };
     } catch (e) { return { error: 'No pude leer la receta. Pida el enlace otra vez.' }; }
@@ -87,7 +87,7 @@
         if (x.error) return error(x.error);
         if (!x.r.vence || x.r.vence < F.iso(new Date())) return error('Este enlace ya venció. Pida uno nuevo a su médico.');
         delete j.vence; x.r.huella = huella(JSON.stringify(j)); abrirReceta(x.r);
-      }, function () { error('Ese código no abre esta receta. Revíselo, o pida el enlace otra vez.'); });
+      }, function () { error('Ese código no abre esta receta. Revíselo; si es correcto, el enlace pudo llegar cortado: pida otro a su médico.'); });
     }
     if (clave) { caja('📋 Su receta', '<p class="nota">Abriendo su receta…</p>'); abrir(clave, function (t) { caja('📋 Su receta', '<p class="nota">' + esc(t) + '</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); }); return; }
     caja('🔒 Su receta', '<form class="form" id="msCla" autocomplete="off" novalidate><label for="mK">Escriba el código de 6 números que le dio su médico</label><input id="mK" inputmode="numeric" maxlength="7" autocomplete="one-time-code"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Ver mi receta</button></form>');
@@ -109,7 +109,7 @@
     var datos = [o.paciente && ['Paciente', o.paciente], o.medico && ['Médico', o.medico], o.consultorio && ['Consultorio', o.consultorio], o.fecha && ['Fecha', diaBonito(o.fecha)]].filter(Boolean);
     caja('📄 Mi receta', (L.length ? (datos.length ? '<dl class="ms-datos">' + datos.map(function (d) { return '<dt>' + d[0] + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join('') + '</dl>' : '')
       + '<ol class="ms-rec">' + L.map(function (m) { return '<li><b>' + esc(m.nombre) + '</b><span>' + esc([m.dosis, m.via].filter(Boolean).join(' · ')) + '</span><span>' + esc(horario(m)) + '</span>' + (m.ind ? '<span>' + esc(m.ind) + '</span>' : '') + (m.origen ? '' : '<span><i>Anotada por usted</i></span>') + '</li>'; }).join('') + '</ol>'
-      + '<p class="nota">Copia para su control. No es la receta firmada: compárela con la de su médico.</p><button type="button" class="btn ms-nop" data-pdf>⬇️ Guardar en PDF</button>'
+      + '<p class="nota">Copia para su control. No es la receta firmada: compárela con la de su médico.</p><button type="button" class="btn ms-nop" data-pdf>⬇️ Guardar copia en PDF</button>'
       : '<p class="nota">Todavía no tiene receta. Abra el enlace que le envió su médico.</p>')
       + (S.anterior && S.anterior.length ? '<button type="button" class="btn2 ms-nop" data-recuperar>↩️ Recuperar las medicinas anteriores</button>' : '')
       + '<button type="button" class="btn2 ms-nop" data-pegar>📋 Pegar otra receta</button>');
@@ -181,7 +181,7 @@
     return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return a.hora < b.hora ? -1 : 1; }); }
   function sello(dia, hora, mas_) { var d = new Date(dia + 'T' + hora + ':00'); d.setMinutes(d.getMinutes() + (mas_ || 0)); return d.getFullYear() + F.pad(d.getMonth() + 1) + F.pad(d.getDate()) + 'T' + F.pad(d.getHours()) + F.pad(d.getMinutes()) + '00'; }
   function abrirCalendario() { var G = series(), nombres = !$('#msNom') || $('#msNom').checked;
-    caja('📅 Alarmas en mi calendario', '<p class="nota">Así su teléfono avisa <b>aunque Max Salud esté cerrado</b>.</p><label class="ms-ya"><input type="checkbox" id="msNom"' + (nombres ? ' checked' : '') + '> Mostrar el nombre de la medicina</label><p class="nota">Las medicinas sin fecha final quedan por 30 días.</p><p class="ms-aviso">Quien vea su calendario verá lo que ponga. Si quita una medicina aquí, bórrela también del calendario.</p>'
+    caja('📅 Alarmas en mi calendario', '<p class="nota">Así su teléfono avisa <b>aunque Max Salud esté cerrado</b>.</p><label class="ms-ya"><input type="checkbox" id="msNom"' + (nombres ? ' checked' : '') + '> Mostrar el nombre de la medicina</label><p class="nota">Las medicinas sin fecha final quedan por 30 días.</p>' + (sinFreno('pasos') ? '' : '<p class="nota"><b>Con el archivo:</b> en iPhone, ábralo y toque «Agregar todo». En Android, ábralo con Calendario y confirme.</p>') + '<p class="ms-aviso">Quien vea su calendario verá lo que ponga. Si quita una medicina aquí, bórrela también del calendario.</p>'
       + (G.length ? '<p class="nota"><b>Con Google Calendar:</b> toque cada una y guarde.</p>' + G.map(function (x) { var t = nombres ? '💊 ' + x.m.nombre + ', ' + x.m.dosis : '💊 Mi medicamento';
           return '<a class="btn2 ms-gcal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t) + '&dates=' + sello(x.dias[0], x.hora) + '/' + sello(x.dias[0], x.hora, 10) + (x.dias.length > 1 ? '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;COUNT=' + x.dias.length) : '') + '">' + esc(x.hora + ' · ' + x.m.nombre) + ' (' + x.dias.length + (x.dias.length === 1 ? ' día' : ' días') + ')</a>'; }).join('')
         + '<button type="button" class="btn" data-ics>Otro calendario: bajar archivo</button>' : '<p class="nota">No hay dosis futuras.</p>'));
@@ -474,8 +474,8 @@
     if (/(cambia|mueve|pon)(me|la|lo)? (la )?hora|recuerdame|avisame|pon(me)? (una )?alarma/.test(n)) return r(['Yo aviso a las horas de su receta, con la aplicación abierta. Para otra hora use la alarma de su teléfono y confírmelo con su médico.']);
     var todo = sobre.length ? sobre : S.meds;
     if (/(hasta cuando|cuantos dias|cuanto tiempo|cuando (termino|acabo|se acaba)|termina|cuanto(s)? (me )?(falta|queda)n? (de )?(tratamiento|dias))/.test(n)) return r(todo.map(duracion));
-    if (/(cuantas|cuantos) (pastillas|tabletas|capsulas|ovulos|tubos|cajas)|que cantidad|cantidad|cuant[ao]s? (tengo que )?comprar/.test(n)) return r(todo.map(function (m) { var q = /cantidad:?\s*([^.]+)/i.exec(m.ind || ''); return m.nombre + ': ' + (q ? q[1] + '.' : 'su receta no indica la cantidad total.'); }));
-    if (/(cuanto (tomo|me tomo|debo tomar|tengo que tomar|me pongo)|que dosis|cada cuanto|cuantas veces|como (se |la |lo |me )?(tomo|toma|pongo|pone|aplico|aplica|uso|usa)|con comida|en ayunas|antes o despues)/.test(n)) { var cuales = todo; if (!sobre.length && /(ahora|ahorita|toca|proxim|sigue)/.test(n)) { var t_ = debe.length ? debe : L.filter(function (x) { return !x.r.tomada && x.hora > ya; }).slice(0, 1); if (t_.length) cuales = t_.map(function (x) { return x.m; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+    if (/(cuantas|cuantos) (pastillas|tabletas|capsulas|ovulos|tubos|cajas)|que cantidad|cantidad|cuant[ao]s? (tengo que )?comprar/.test(n)) return r(todo.map(function (m) { var q = m.cant ? [0, m.cant] : /cantidad:?\s*([^.]+)/i.exec(m.ind || ''); return m.nombre + ': ' + (q ? (m.cant ? 'su receta indica ' : '') + q[1] + '.' : 'su receta no indica la cantidad total.'); }));
+    if (/(cuanto (tomo|me tomo|debo tomar|tengo que tomar|me pongo)|que dosis|cada cuanto|cuantas veces|como (se |la |lo |me )?(tomo|toma|pongo|pone|aplico|aplica|uso|usa)|con comida|en ayunas|antes o despues)/.test(n)) { if (!sobre.length && todo.length > 2 && !sinFreno('cual') && !/(ahora|ahorita|toca|proxim|sigue|todas|todos|cada una|completa)/.test(n)) return r(['¿De cuál medicina? Dígame el nombre: ' + juntar(todo.map(function (m) { return m.nombre; })) + '. O diga: todas.']); var cuales = todo; if (!sobre.length && /(ahora|ahorita|toca|proxim|sigue)/.test(n)) { var t_ = debe.length ? debe : L.filter(function (x) { return !x.r.tomada && x.hora > ya; }).slice(0, 1); if (t_.length) cuales = t_.map(function (x) { return x.m; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
       return r(cuales.map(function (m) { return fichaMed(m) + (m.ind ? '' : ' Su receta no añade otra indicación.'); })); }
     var franja = /(de|en|por) la manana/.test(n) ? ['00:00', '12:00', 'En la mañana:'] : /\btarde\b/.test(n) && !/mas tarde/.test(n) ? ['12:00', '19:00', 'En la tarde:'] : /noche|dormir|acostarme/.test(n) ? ['19:00', '24:00', 'En la noche:'] : null;
     var man = /pasado manana/.test(n) ? 2 : /\bmanana\b/.test(n) && !/(de|en|por) la manana/.test(n) ? 1 : 0;
@@ -595,10 +595,11 @@
     else if (b.hasAttribute('data-volver') && quitada) { H.S().meds.splice(quitada.i, 0, quitada.m); quitada = null; H.guardar(); abrirLista(); }
   }
   /* enlace con receta: se lee apenas hay usuario; el # se borra de la barra para que no quede en el historial */
-  var pendiente = null, clavePend = '', SIN_CLAVE = '*';
-  function tomarEnlace() { var m = /[#&](segura|receta)=([A-Za-z0-9_-]+)(?:\.(\d{6}))?/.exec(location.hash); if (!m) return; pendiente = m[1] === 'segura' ? m[2] : SIN_CLAVE; clavePend = m[3] || ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  var pendiente = null, clavePend = '', SIN_CLAVE = '*', CORTADO = '!';
+  function sinFreno(x) { try { return localStorage.getItem('maxsalud_sin_' + x) === '1'; } catch (e) { return false; } }
+  function tomarEnlace() { var m = /[#&](segura|receta)=([A-Za-z0-9_-]+)(?:\.(\d{6}))?/.exec(location.hash); if (!m) { if (/^#?(segura|receta)/.test(location.hash) && !sinFreno('cortado')) { pendiente = CORTADO; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } return; } pendiente = m[1] === 'segura' ? m[2] : SIN_CLAVE; clavePend = m[3] || ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   function mostrarPendiente() { if (!pendiente || !H) return; var d = pendiente, k = clavePend; pendiente = null; clavePend = '';
-    if (d === SIN_CLAVE) caja('📋 Receta', '<p class="nota">Este enlace no tiene protección. Pida uno nuevo a su médico.</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); else abrirSegura(d, k); }
+    if (d === CORTADO) caja('📋 Receta', '<p class="nota">El enlace llegó cortado. Pida uno nuevo a su médico, o escanee el QR con la cámara normal del teléfono.</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); else if (d === SIN_CLAVE) caja('📋 Receta', '<p class="nota">Este enlace no tiene protección. Pida uno nuevo a su médico.</p><button type="button" class="btn2" data-cerrar>Cerrar</button>'); else abrirSegura(d, k); }
   tomarEnlace();
   g.addEventListener('hashchange', function () { tomarEnlace(); mostrarPendiente(); });
   g.MaxSalud = { portada: function (h) { H = h; $('#ms').onclick = clic; mostrarPendiente(); }, momento: momento, via: via, ics: ics, series: series, entender: function (t) { return entender(t); }, AVISO: AVISO, CONSENTIMIENTO: '1.1-borrador', tomas: tomas, delDia: delDia, marcar: marcar, revisar: revisar, leerReceta: leerReceta, abrir: abrirLista, cerrar: cerrar, pintar: pintarInicio,
