@@ -381,8 +381,11 @@
   /* devuelve {p: frases, fin: dejar de escuchar, no: no entendió} */
   /* 1.15.0 · «la de las ocho», «de las nueve y media de la noche» → qué horas de dosis coinciden */
   var NUMH = { una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
-  function horaDicha(n) {
-    var m = /\bde las? (\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)( y (media|cuarto))?( de la (manana|tarde|noche|madrugada))?/.exec(n); if (!m) return null;
+  function horaDicha(n) { return horaPred(n, 'de'); }
+  function horaA(n) { return horaPred(n, 'a'); }
+  function periodoDe(n) { var m = /\bde la (manana|tarde|noche|madrugada)\b/.exec(n); return m ? function (h) { var hh = +h.slice(0, 2); return m[1] === 'manana' || m[1] === 'madrugada' ? hh < 12 : hh >= 12; } : null; }
+  function horaPred(n, prep) {
+    var m = new RegExp('\\b' + prep + ' las? (' + '\\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce' + ')( y (media|cuarto))?( de la (manana|tarde|noche|madrugada))?').exec(n); if (!m) return null;
     var H_ = isNaN(m[1]) ? NUMH[m[1]] : +m[1], Mi = m[3] === 'media' ? 30 : m[3] === 'cuarto' ? 15 : 0, mo = m[5];
     return function (h) { var hh = +h.slice(0, 2), mm = +h.slice(3); if (mm !== Mi || hh % 12 !== H_ % 12) return false; if (mo === 'manana' || mo === 'madrugada') return hh < 12; if (mo === 'tarde' || mo === 'noche') return hh >= 12; return true; }; }
   function entender(texto) {
@@ -398,6 +401,28 @@
     if (/(ya (se )?(paso|pasaron)\b|esa hora (ya )?paso|ya no eso)/.test(n)) { var prox = L.filter(function (x) { return !x.r.tomada && x.hora > ya; }), h1 = prox[0] && prox[0].hora;
       return r(['Sí, esa hora ya pasó.', h1 ? 'La siguiente es ' + aLa(h1) + ': ' + juntar(prox.filter(function (x) { return x.hora === h1; }).map(function (x) { return x.m.nombre; })) + '.' : 'Por hoy no tiene más dosis.', 'Qué hacer con las atrasadas pregúnteselo a su médico o farmacéutico.']); }
     if (/(que te paso|te (apaga\w*|callas|callaste|quedas callado)|se (me )?apago|estas ahi|me (escuchas|oyes|estas (escuchando|oyendo)))/.test(n)) return r(['Aquí sigo.', 'Si me quedo en pausa, toque a Max y seguimos.']);
+    /* 1.16.0 · olvidos, lo marcado, qué hay a cierta hora, negativas claras */
+    var REF = 'Eso no se lo puedo indicar: solo llevo el registro de su receta. Consulte a su médico o farmacéutico.';
+    var esPreg = /\?/.test(texto) || /^(que|cual|cuales|cuantas?|tengo|hay|me falta|dime|dame)\b/.test(n);
+    if (!sinFreno('insulto') && n.split(' ').length <= 5 && /\b(loco|loca|tonto|tonta|estupid\w+|idiota|inutil|burro|burra)\b/.test(n)) return r(['Disculpe. Solo soy un asistente automático.', '¿Le ayudo con sus medicinas?']);
+    if (!sinFreno('negativas') && /(doblar|duplicar|el doble|tomar (dos|mas) de|es obligatori|y si no (la|lo|las|los) (tomo|pongo|uso|aplico)|si no (la|lo|las|los) (tomo|pongo|uso|aplico)|por que (tengo que|debo) (tomar|usar|ponerme|aplicar)|(puedo|cuando puedo) (ya )?dejar|es normal|es peligroso|hace dano|puedo seguir)/.test(n)) return r([REF]);
+    if (!sinFreno('terminado') && /(termine|acabe) (con )?(el|mi|las|los|la) (tratamiento|medicina|medicinas|pastillas|receta|antibiotico)|se me (acabaron|terminaron|acabo|termino)\b/.test(n)) return r(['Si ya terminó o se le acabó, avise a su médico o vaya a su farmacia.', 'Yo no cambio nada de su receta.']);
+    var hP = horaDicha(n) || periodoDe(n);
+    if (!sinFreno('negdosis') && !esPreg && (meds.length || hP) && (/\bno\b.*\b(tome|tomado|puse|aplique|use|coloque|cumpli)\b|\b(tome|puse|aplique|use|coloque|cumpli)\b.*\bno\b|\b(me olvide|se me (olvido|paso|fue)|olvide)\b/.test(n))) {
+      var cN = debe.filter(function (x) { return (!meds.length || meds.indexOf(x.m) >= 0) && (!hP || hP(x.hora)); });
+      if (cN.length && cN.length < debe.length + 1) return r(['Entendido: ' + juntar(cN.map(deLas)) + (cN.length === 1 ? ' queda sin marcar.' : ' quedan sin marcar.'), 'Qué hacer con ' + (cN.length === 1 ? 'esa dosis' : 'esas dosis') + ' pregúntelo a su médico o farmacéutico.']); }
+    if (!sinFreno('olvidoq') && (/(que|cuales?|cuantas?)\b.*\b(olvid\w+|atrasad\w+|sin marcar)\b|\b(cuales?|que (dosis )?) ?no (me )?(tome|marque|cumpli|puse)|(tengo|hay) (algo|alguna|alguno) (atrasad\w+|pendiente|sin marcar)|me falta algo atrasado/.test(n))) {
+      return r(debe.length ? ['Tiene sin marcar: ' + juntar(debe.map(deLas)) + '.', 'Si ya la cumplió, diga: ya la tomé.'] : ['No tiene nada atrasado.'].concat(L.filter(function (x) { return !x.r.tomada && x.hora > ya; }).length ? ['Lo que sigue es ' + aLa(L.filter(function (x) { return !x.r.tomada && x.hora > ya; })[0].hora) + '.'] : [])); }
+    if (!sinFreno('hechas') && /(que|cuales?) (ya )?(he |ya )?(tome|tomado|puse|puesto|cumpli|cumplido|marque|marcado)( hoy)?$|(que|cuales?) (he |ya )?(tomado|puesto|cumplido|marcado) hoy|(que|cuales?) medicinas (ya )?(tome|he tomado)/.test(n) && !hP) {
+      var hechas_ = L.filter(function (x) { return x.r.tomada; });
+      return r(hechas_.length ? ['Hoy ha marcado: ' + juntar(hechas_.map(deLas)) + '.'].concat(debe.length ? ['Sin marcar: ' + nombres(debe) + '.'] : []) : ['Todavía no ha marcado ninguna dosis hoy.']); }
+    var hA = horaA(n);
+    if (!sinFreno('porhora') && hA && /^(y )?(que|cual|cuales)\b/.test(n) && /\b(tengo|toca|hay|me toca|corresponde|aplico|tomo)\b/.test(n)) {
+      var enH = L.filter(function (x) { return hA(x.hora); });
+      return r(enH.length ? porHora(enH) : ['A esa hora no tiene dosis.'].concat(L.filter(function (x) { return !x.r.tomada && x.hora > ya; }).length ? ['Lo que sigue es ' + aLa(L.filter(function (x) { return !x.r.tomada && x.hora > ya; })[0].hora) + '.'] : [])); }
+    if (!sinFreno('aldia') && /^(ya )?(estoy|voy) (al dia|bien)( con (mis|las) (medicinas|dosis|pastillas))?$/.test(n))
+      return r(debe.length ? ['Tiene sin marcar: ' + juntar(debe.map(deLas)) + '.'] : ['Sí, está al día con lo que ya le tocaba.']);
+    if (!sinFreno('diahoy') && !debe.length && /^(que|dime|dame)\b.*\b(tengo|me toca|hay|debo hacer|tengo que hacer|tomo|aplico)\b.*\bhoy\b|\b(todo lo de hoy|todo para hoy)\b/.test(n) && !hP) return r(deHoy(L));
     /* se olvidó: nunca se indica si tomarla ahora, después o doble */
     if (/(me olvide|se me (olvido|paso|fue)|olvide (tomar|poner|aplicar|colocar)\w*|no me acorde)/.test(n)) return r(['Entendido' + (debe.length ? ': quedan sin marcar ' + nombres(debe) : '') + '.', 'Qué hacer con esa dosis no se lo puedo indicar: consulte a su médico o farmacéutico.']);
     var tardias = debe.filter(function (x) { return min(ya) - min(x.hora) > 60; });
