@@ -285,7 +285,7 @@
     if (!falta.length) { var man = new Date(ahora); man.setDate(man.getDate() + 1); var p = vigentes(S, man)[0]; return P.concat(['Por hoy está al día.'], p ? ['Mañana empieza con ' + corto(p) + ', ' + aLa(p.hora) + '.'] : []); }
     ya_.forEach(function (x) { P.push(atraso(x) > 10 ? eraA(x) : momento(x) + '.'); if (ya_.length === 1 && x.m.ind) P.push(indicacion(x.m)); });
     if (luego.length) { var h = luego[0].hora, g_ = luego.filter(function (x) { return x.hora === h; });
-      P.push('A continuación le corresponde ' + juntar(g_.map(corto)) + ', ' + aLa(h) + '.'); if (g_.length === 1 && g_[0].m.ind && !ya_.length) P.push(indicacion(g_[0].m)); }
+      P.push((ya_.length && !sinFreno('despues118') ? 'Después, ' + aLa(h) + ', le corresponde ' : 'A continuación le corresponde ') + juntar(g_.map(corto)) + (ya_.length && !sinFreno('despues118') ? '.' : ', ' + aLa(h) + '.')); if (g_.length === 1 && g_[0].m.ind && !ya_.length) P.push(indicacion(g_[0].m)); }
     if (atras.length) { P.push('Tiene ' + (atras.length === 1 ? 'una dosis sin marcar: ' : (CUANTAS[atras.length] || atras.length) + ' dosis sin marcar: ') + (atras.length > 4 ? 'las puede ver en la pantalla' : juntar(atras.map(deLas))) + '.');
       if (preguntar) P.push(atras.length === 1 ? 'La hora ya pasó y no la ha marcado. ' + via(atras[0].m)[3] : 'La hora ya pasó y no las ha marcado. Le pregunto: ¿ya las cumplió? Responda sí o no.'); }
     return P.filter(Boolean);
@@ -542,7 +542,7 @@
     if (tardias.length && (/(por que (me )?(preguntas?|pregunta)|que me (estas |esta )?preguntando|me (estas|esta) (preguntando|diciendo)|preguntandome)/.test(n) || /^(no (te |le )?(entiendo|entendi)|como asi)$/.test(n))) { preguntado = true; esperaCual = tardias.length > 1;
       return r(['Le pregunto porque la hora ya pasó y no está' + (tardias.length === 1 ? '' : 'n') + ' marcada' + (tardias.length === 1 ? '' : 's') + ': ' + nombres(tardias) + '.', 'Si ya cumplió, diga «sí». Si no, diga «no».']); }
     /* se queja de que no le entiende o pregunta cómo marcar */
-    if (/(compren|entiend|entendi)/.test(n) && n.split(' ').length > 1 || /como (marco|registro|anoto|le digo|te digo)/.test(n)) return r(['Con gusto le explico.', 'Diga, por ejemplo: «ya tomé el paracetamol», «las cumplí todas», «solo la primera no» o «no las he cumplido».', 'Y si me equivoco, diga: deshacer.']);
+    if (/(compren|entiend|entendi)/.test(n) && n.split(' ').length > 1 || /como (marco|registro|anoto|le digo|te digo)/.test(n)) return r(['Con gusto le explico.', 'Diga, por ejemplo: «ya tomé ' + (!sinFreno('ejemplo118') && (S.meds || [])[0] && (S.meds[0].nombre || S.meds[0].n) ? String(S.meds[0].nombre || S.meds[0].n).split(' ')[0].toLowerCase() : 'el paracetamol') + '», «las cumplí todas», «solo la primera no» o «no las he cumplido».', 'Y si me equivoco, diga: deshacer.']);
     if (meds.length && !preg && debe.length) {
       if (/\b(menos|excepto|salvo)\b/.test(n)) return r(marcarUnas(otras, debe));
       if (noTodas) return r(marcarUnas(suyas, debe));
@@ -693,7 +693,7 @@
         if (m === 'no-oyo' && silencios < 10) { silencios++; v.fallosSeguidos = 0;
           if (silencios === 2) { decirPartes(['No alcancé a oírle. Acérquese un poco al teléfono.'], function () { oir(true); }); return; }
           estado('oye', '🟢 Le sigo escuchando'); var t0 = turno; setTimeout(function () { if (t0 === turno && !oyendo && !contando) oir(true); }, 400); return; }
-        if (m === 'no-abrio') estado('pausa', 'El teléfono no abrió el micrófono. Toque 🎤 otra vez', true); else { estado(null); globo('No alcancé a oírle. Toque a Max para seguir.'); clearTimeout(tGlobo); tGlobo = setTimeout(function () { var gl = $('#msGlobo'); if (gl) gl.hidden = true; }, 6000); } } });
+        if (m === 'no-abrio') estado('pausa', !sinFreno('permiso118') && v.IOS ? 'Si salió un aviso del teléfono, toque «Permitir» y luego toque 🎤 otra vez' : 'El teléfono no abrió el micrófono. Toque 🎤 otra vez', true); else { estado(null); globo('No alcancé a oírle. Toque a Max para seguir.'); clearTimeout(tGlobo); tGlobo = setTimeout(function () { var gl = $('#msGlobo'); if (gl) gl.hidden = true; }, 6000); } } });
   }
   /* tocar a Max: si habla o escucha, se calla; si no, abre el micrófono de una */
   function tocarMax() { charla = Date.now(); if (contando || oyendo) { parar(); return; } oir(false); }
