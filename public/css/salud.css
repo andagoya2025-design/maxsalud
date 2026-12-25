@@ -121,3 +121,25 @@ body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
 #ms .ms-cond{font-size:12px;line-height:1.45;text-align:center}
 /* 1.21.0 · letra más grande para leer sin esfuerzo */
 .ms-toca small{font-size:15px}.ms-hoy li small{font-size:15px}.ms-toca .ms-fila .btn{font-size:15px}.ms-pie{font-size:14px}.ms-inicio h3{font-size:16px}.ms-hero p{font-size:15px}
+
+/* v1.22 · el doctor muestra su estado: escucha (atento), habla (gesto) y pausa (azul, señas, «Tóqueme») */
+#msMax svg{width:100%;height:100%}
+#msMax .ms-micp{display:none;position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#2f6fae;border:2px solid #fff;align-items:center;justify-content:center;pointer-events:none}
+#msMax .ms-micp svg{width:17px;height:17px}
+#msMax.pausa{outline:2px solid #3b82c4;outline-offset:2px;background:rgba(59,130,196,.08);animation:msFlota 3.2s ease-in-out infinite,msRespira 3s ease-in-out infinite}
+#msMax.pausa .ms-micp{display:flex}
+@keyframes msRespira{0%,100%{box-shadow:0 0 0 3px rgba(59,130,196,.08)}50%{box-shadow:0 0 0 10px rgba(59,130,196,.18)}}
+#msToque{pointer-events:auto;border:0;border-radius:999px;background:#2f6fae;color:#fff;font:700 12px/1 inherit;font-family:inherit;padding:7px 11px;margin-top:4px;cursor:pointer}
+#msToque[hidden]{display:none}
+#msMax.pausa .pj .p-brazo{animation:msSenas 7s ease-in-out infinite}
+@keyframes msSenas{0%,60%,100%{transform:rotate(0)}66%,78%{transform:rotate(-16deg)}72%,84%{transform:rotate(10deg)}90%{transform:rotate(0)}}
+#msMax.habla .pj .p-brazo{animation:msGesto 2s ease-in-out infinite}
+@keyframes msGesto{0%,100%{transform:rotate(6deg)}50%{transform:rotate(20deg)}}
+#msMax.oye .pj .p-brazo{animation:none;transform:rotate(32deg)}
+#msMax.oye .pj .p-cuerpo{animation:msAtento 3.4s ease-in-out infinite}
+@keyframes msAtento{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(2.5deg)}}
+body.ms-abierto #msMax.pausa{animation:none}
+body.ms-abierto #msMax .ms-micp{width:20px;height:20px}
+body.ms-abierto #msMax .ms-micp svg{width:11px;height:11px}
+body.ms-abierto #msToque{display:none}
+@media (prefers-reduced-motion:reduce){#msMax.pausa,#msMax .pj .p-brazo,#msMax.oye .pj .p-cuerpo{animation:none}}

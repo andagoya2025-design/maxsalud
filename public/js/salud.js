@@ -322,14 +322,16 @@
   function atrasadasDe(D) { var a = horaYa(); return D.filter(function (x) { return min(a) - min(x.hora) > 60 && !siNec(x.m); }); }
   function vigentesDe(D) { var a = horaYa(); return D.filter(function (x) { return min(a) - min(x.hora) <= 60; }); }
   var turno = 0, contando = false, oyendo = false, ultimoRelato = [], marcadas = [], marcaT = 0, espera = '', reintento = false;
-  var pausado = false, charla = 0, claveAhora = '', silencios = 0, ofrecio = false;
+  var usoVoz = false, pausado = false, charla = 0, claveAhora = '', silencios = 0, ofrecio = false;
   /* estado siempre en letras: te escucho · Max habla · en pausa */
   var tEst = null, tGlobo = null;
   /* verde: le escucho · naranja: habla · cuadro escrito solo si el micrófono tiene un problema */
   function estado(t, txt_, fija) { var e = $('#msEstado'), m = $('#msMax'); if (!e) return; clearTimeout(tEst);
+    /* v1.22 · en pausa: aro azul, micrófono y «Tóqueme», sin letrero que tape. Freno: maxsalud_sin_v122 */
+    var tq = $('#msToque'); if (tq && !sinFreno('v122')) { if (t === 'oye') usoVoz = true; var enP = t === 'pausa' || (t !== 'oye' && t !== 'habla' && usoVoz); if (m) m.classList.toggle('pausa', enP); tq.hidden = !enP || (t === 'pausa' && !!fija); }
     if (m) { m.classList.toggle('oye', t === 'oye'); m.classList.toggle('habla', t === 'habla'); m.setAttribute('aria-label', t === 'oye' ? 'Le escucho. Toque a Max para callarlo' : t === 'habla' ? 'Max está hablando. Tóquelo para callarlo' : 'Hablar con Max'); }
     if (t !== 'pausa' || !fija) { e.hidden = true; return; }
-    tEst = setTimeout(function () { e.hidden = true; }, 20000); e.hidden = false; e.className = 'e-pausa';
+    tEst = setTimeout(function () { e.hidden = true; if (tq && !sinFreno('v122')) tq.hidden = false; }, 20000); e.hidden = false; e.className = 'e-pausa';
     e.innerHTML = '<span>' + esc(txt_) + '</span><button type="button" data-habla>🎤 Hablar</button>'; }
   function decirPartes(P, luego) {
     var v = g.AsisVoz, mio = ++turno, i = 0; contando = true; botonOir(); if (P.length) estado('habla', '🗣️ Max le responde…');
@@ -967,7 +969,7 @@
   var SIN_PERMISO = { ios: 'No tengo permiso del micrófono. En su iPhone: Ajustes › Safari › Micrófono › Permitir, y en Ajustes › Siri active «Escuchar». Luego toque 🎤.',
     otro: 'No tengo permiso del micrófono. Toque el candado junto a la dirección, Permisos, Micrófono, Permitir. Luego toque 🎤.' };
   function oir(sigue) {
-    var v = g.AsisVoz; if (!v) return; if (sigue && (pausado || document.hidden || v.fallosSeguidos >= 2)) return;
+    var v = g.AsisVoz; if (!v) return; if (sigue && (pausado || document.hidden || v.fallosSeguidos >= 2)) { /* v1.22 · no queda en verde sin escuchar */ if (!pausado && !sinFreno('v122')) estado(null); return; }
     if (!sigue) { callar(); pausado = false; noOi = 0; silencios = 0; ofrecio = false; }
     charla = Date.now(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     v.escuchar({ callado: !!sigue,
@@ -984,7 +986,7 @@
         if (m === 'no-oyo' && silencios < 10) { silencios++; v.fallosSeguidos = 0;
           if (silencios === 2) { decirPartes(['No alcancé a oírle. Acérquese un poco al teléfono.'], function () { oir(true); }); return; }
           estado('oye', '🟢 Le sigo escuchando'); var t0 = turno; setTimeout(function () { if (t0 === turno && !oyendo && !contando) oir(true); }, 400); return; }
-        if (m === 'no-abrio') estado('pausa', !sinFreno('permiso118') && v.IOS ? 'Si salió un aviso del teléfono, toque «Permitir» y luego toque 🎤 otra vez' : 'El teléfono no abrió el micrófono. Toque 🎤 otra vez', true); else { estado(null); globo('No alcancé a oírle. Toque a Max para seguir.'); clearTimeout(tGlobo); tGlobo = setTimeout(function () { var gl = $('#msGlobo'); if (gl) gl.hidden = true; }, 6000); } } });
+        if (m === 'no-abrio') estado('pausa', !sinFreno('permiso118') && v.IOS ? 'Si salió un aviso del teléfono, toque «Permitir» y luego toque 🎤 otra vez' : 'El teléfono no abrió el micrófono. Toque 🎤 otra vez', true); else { estado(null); if (!sinFreno('v122') && $('#msToque')) { var g0 = $('#msGlobo'); if (g0) g0.hidden = true; return; } globo('No alcancé a oírle. Toque a Max para seguir.'); clearTimeout(tGlobo); tGlobo = setTimeout(function () { var gl = $('#msGlobo'); if (gl) gl.hidden = true; }, 6000); } } });
   }
   /* tocar a Max: si habla o escucha, se calla; si no, abre el micrófono de una */
   function tocarMax() { charla = Date.now(); if (contando || oyendo) { parar(); return; } oir(false); }
@@ -999,6 +1001,8 @@
     app.appendChild(d);
     var col = document.createElement('div'); col.id = 'msCol'; col.appendChild($('#msMax')); d.appendChild(col); var e = document.createElement('div'); e.id = 'msEstado'; e.hidden = true; e.setAttribute('aria-live', 'polite'); col.appendChild(e);
     e.onclick = function (ev) { if (ev.target.closest('[data-parar]')) parar(); else if (ev.target.closest('[data-habla]')) oir(false); };
+    if (!sinFreno('v122')) { var mc = document.createElement('span'); mc.className = 'ms-micp'; mc.setAttribute('aria-hidden', 'true'); mc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'; $('#msMax').appendChild(mc);
+      var tq = document.createElement('button'); tq.type = 'button'; tq.id = 'msToque'; tq.textContent = 'Tóqueme'; tq.hidden = true; tq.onclick = function () { oir(false); }; col.insertBefore(tq, e); }
     var v = g.AsisVoz; if (v) { var antes = v.onHabla; v.onHabla = function (si) { if (antes) antes(si); if (si) yaHablo = true; var s = $('#msMax svg'); if (s) s.classList.toggle('habla', si); }; }
     var nav = document.createElement('nav'); nav.id = 'msNav'; nav.setAttribute('aria-label', 'Menú');
     nav.innerHTML = [['hoy', '🏠', 'Hoy'], ['receta', '📄', 'Mi receta'], ['meds', '💊', 'Medicinas'], ['alarmas', '⏰', 'Alarmas'], ['ayuda', '❓', 'Ayuda']].map(function (b) { return '<button type="button" data-ir="' + b[0] + '"><i aria-hidden="true">' + b[1] + '</i>' + b[2] + '</button>'; }).join('');
