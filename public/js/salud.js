@@ -333,12 +333,15 @@
     if (t !== 'pausa' || !fija) { e.hidden = true; return; }
     tEst = setTimeout(function () { e.hidden = true; if (tq && !sinFreno('v122')) tq.hidden = false; }, 20000); e.hidden = false; e.className = 'e-pausa';
     e.innerHTML = '<span>' + esc(txt_) + '</span><button type="button" data-habla>🎤 Hablar</button>'; }
+  /* v1.23 · con voz, el letrero sale solo al marcar, preguntar o avisar algo serio; sin voz, sale todo. Freno: maxsalud_sin_v123 */
+  function leer(t) { return !/^¿Necesita algo más\?$|^Si me equivoqué/.test(t) && /marc|marqu|registr|anot|quit|deshac|deshec|sin marcar|pendiente|[¿?]|responda|llame|911|médico|farmac|urgencia|emergencia/i.test(t); }
   function decirPartes(P, luego) {
+    if (!sinFreno('v123')) { var gl0 = $('#msGlobo'); if (gl0) gl0.hidden = true; }
     var v = g.AsisVoz, mio = ++turno, i = 0; contando = true; botonOir(); if (P.length) estado('habla', '🗣️ Max le responde…');
     (function sigue() {
       if (mio !== turno) return;
       if (i >= P.length) { contando = false; botonOir(); clearTimeout(tGlobo); tGlobo = setTimeout(function () { var gl = $('#msGlobo'); if (gl && !contando) gl.hidden = true; }, 5000); if (luego) luego(); else estado(null); return; }
-      var t = P[i++]; globo(t);
+      var t = P[i++], conVoz = !!v && H.S().cfg.voz !== 'no' && !sinFreno('v123'), gl1 = $('#msGlobo'); if (gl1) gl1.classList.toggle('sutil', conVoz); if (!conVoz || leer(t)) globo(t);
       var s = $('#msMax svg'); if (s) { s.classList.add('saluda'); setTimeout(function () { s.classList.remove('saluda'); }, 2600); }
       if (v && H.S().cfg.voz !== 'no') v.hablar(t, sigue); else setTimeout(sigue, 2500);
     })();
