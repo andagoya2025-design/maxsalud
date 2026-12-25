@@ -341,7 +341,7 @@
     (function sigue() {
       if (mio !== turno) return;
       if (i >= P.length) { contando = false; botonOir(); clearTimeout(tGlobo); tGlobo = setTimeout(function () { var gl = $('#msGlobo'); if (gl && !contando) gl.hidden = true; }, 5000); if (luego) luego(); else estado(null); return; }
-      var t = P[i++], conVoz = !!v && H.S().cfg.voz !== 'no' && !sinFreno('v123'), gl1 = $('#msGlobo'); if (gl1) gl1.classList.toggle('sutil', conVoz); if (!conVoz || leer(t)) globo(t);
+      var t = P[i++], conVoz = !!v && H.S().cfg.voz !== 'no' && !sinFreno('v123'), gl1 = $('#msGlobo'); if (gl1) { gl1.classList.toggle('sutil', conVoz); gl1.classList.toggle('claro', !sinFreno('v124')); } if (!sinFreno('v124') || !conVoz || leer(t)) globo(t);
       var s = $('#msMax svg'); if (s) { s.classList.add('saluda'); setTimeout(function () { s.classList.remove('saluda'); }, 2600); }
       if (v && H.S().cfg.voz !== 'no') v.hablar(t, sigue); else setTimeout(sigue, 2500);
     })();
