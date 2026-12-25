@@ -119,3 +119,5 @@ body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
 @media (prefers-reduced-motion:reduce){#msMax.oye{animation:none}}
 
 #ms .ms-cond{font-size:12px;line-height:1.45;text-align:center}
+/* 1.21.0 · letra más grande para leer sin esfuerzo */
+.ms-toca small{font-size:15px}.ms-hoy li small{font-size:15px}.ms-toca .ms-fila .btn{font-size:15px}.ms-pie{font-size:14px}.ms-inicio h3{font-size:16px}.ms-hero p{font-size:15px}
