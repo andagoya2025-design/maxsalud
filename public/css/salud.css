@@ -159,3 +159,4 @@ body.ms-abierto #msToque{display:none}
 #cCond+span,#cAcepto+span{font-size:13.5px}
 body.ms-abierto #app>#msFlota{right:6px;left:auto;flex-direction:row}
 @media(max-width:359px),(max-height:700px){body:not(.ms-abierto) #app>#msFlota #msGlobo{position:fixed;top:84px;left:12px;right:12px;max-width:none;margin:0}}
+.ms-cam{display:block;width:100%;height:min(46vh,340px);object-fit:cover;border-radius:16px;background:#000;margin:6px 0}

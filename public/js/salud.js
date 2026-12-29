@@ -114,7 +114,7 @@
       + '<p class="nota">Copia para su control. No es la receta firmada: compárela con la de su médico.</p><button type="button" class="btn ms-nop" data-pdf>⬇️ Guardar copia en PDF</button>'
       : '<p class="nota">Todavía no tiene receta. Abra el enlace que le envió su médico.</p>')
       + (S.anterior && S.anterior.length ? '<button type="button" class="btn2 ms-nop" data-recuperar>↩️ Recuperar las medicinas anteriores</button>' : '')
-      + '<button type="button" class="btn2 ms-nop" data-pegar>📋 Pegar otra receta</button>');
+      + botonEscanear('btn2') + '<button type="button" class="btn2 ms-nop" data-pegar>📋 Pegar otra receta</button>');
   }
   function guardarPdf() { document.body.classList.add('ms-imprime'); var fin = function () { document.body.classList.remove('ms-imprime'); g.removeEventListener('afterprint', fin); }; g.addEventListener('afterprint', fin); g.print(); setTimeout(fin, 60000); }
   function ayuda() { caja('❓ Ayuda', '<p class="nota"><b>Toque a Max</b> o el botón 🎤 y hable normal. Él responde y vuelve a escuchar.</p><p class="nota"><b>Puede decirle:</b><br>«¿Qué me toca?» · «¿Qué más tengo?»<br>«Muéstreme mi receta»<br>«Ya la tomé» · «Ya me puse la crema»<br>«¿Hasta cuándo es?»<br>«Recuérdeme en diez minutos»<br>«¿Cómo voy?» · «Repita»</p><p class="nota"><b>Para callarlo:</b> tocar a Max (el aro naranja es que está hablando; el verde, que le escucha), o decir «gracias» o «silencio».</p><button type="button" class="btn2" data-escribir>✍️ Escribir una pregunta</button>' + botonesMedico(true) + '<p class="ms-urg">En una emergencia, llame al <b>911</b>.</p><p class="nota">' + AVISO911 + '</p><p class="ms-aviso">⚠️ Soy Max, un asistente automático: no soy médico ni una persona. ' + AVISO + ' Con la aplicación cerrada solo avisan las alarmas de su calendario.</p><p class="ms-pie"><a href="medico.html" target="_blank" rel="noopener">🩺 Prueba: pantalla del médico</a></p>'); }
@@ -231,7 +231,7 @@
       h += '<h3>' + f[0] + '</h3><ul class="ms-hoy">' + T.map(function (x) { var est = x.r.tomada ? '✅ Cumplida' : x.hora <= hm ? (siNec(x.m) ? '🕒 Solo si la necesita' : '⚠️ Pendiente') : '🕒 Programada';
         return '<li class="' + (x.r.tomada ? 'ok' : '') + '"><b>' + x.hora + '</b><span><strong>' + esc(linea(x.m)) + '</strong>' + (x.m.ind ? '<small>' + esc(x.m.ind) + '</small>' : '') + '<small>' + est + '</small></span></li>'; }).join('') + '</ul>';
     });
-    if (!hay) h += '<button type="button" class="btn" data-pegar>📋 Pegar enlace de receta</button><button type="button" class="btn2" data-nueva>✍️ Anotar una medicina</button>';
+    if (!hay) h += botonEscanear('btn') + '<button type="button" class="btn" data-pegar>📋 Pegar enlace de receta</button><button type="button" class="btn2" data-nueva>✍️ Anotar una medicina</button>';
     h += '<p class="ms-pie">Asistente automático, no una persona. No reemplaza a su médico.</p>';
     if (c.dataset.v !== h) { c.dataset.v = h; c.innerHTML = h; botonOir(); }
     var ahoraToca = debe.filter(function (x) { return min(hm) - min(x.hora) <= 60 && !pospuesta(x); }), clave = ahoraToca.map(function (x) { return x.r.id; }).join(); claveAhora = clave;
@@ -240,8 +240,59 @@
       decirPartes(ahoraToca.map(function (x) { return momento(x) + '.' + (x.m.ind ? ' ' + indicacion(x.m) : ''); }).concat(['Cuando termine, toque: listo.']));
     }
   }
+  /* ---------- 1.27.0 · «Escanear receta» con la cámara, para teléfonos que no leen el QR. Freno: maxsalud_sin_v127 ----------
+     La imagen se lee en el teléfono y no se guarda ni se envía. Usa el lector del navegador; si no lo tiene, carga js/lector-qr.js */
+  var camara = null;
+  function hayCamara() { return !sinFreno('v127') && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function botonEscanear(clase) { return hayCamara() ? '<button type="button" class="' + clase + ' ms-nop" data-escanear>📷 Escanear receta</button>' : ''; }
+  function apagarCamara() { var c = camara; if (!c) return; camara = null; clearTimeout(c.t); if (c.flujo) c.flujo.getTracks().forEach(function (t) { t.stop(); }); var f = $('#msFlota'); if (f) f.style.display = ''; }
+  function cargarLector() { return g.jsQR ? Promise.resolve() : new Promise(function (ok, mal) { var s = document.createElement('script'); s.src = 'js/lector-qr.js?v=1.27.0'; s.onload = ok; s.onerror = function () { s.remove(); mal(new Error('lector')); }; document.head.appendChild(s); }); }
+  function crearLector() {
+    var lienzo = document.createElement('canvas');
+    function conRespaldo() { return cargarLector().then(function () { return function (v) {
+      var k = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+      lienzo.width = w; lienzo.height = h; var cx = lienzo.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, 0, 0, w, h);
+      var r = g.jsQR(cx.getImageData(0, 0, w, h).data, w, h); return Promise.resolve(r ? r.data : ''); }; }); }
+    if (!g.BarcodeDetector) return conRespaldo();
+    return g.BarcodeDetector.getSupportedFormats().then(function (f) {
+      if (f.indexOf('qr_code') < 0) return conRespaldo();
+      var d = new g.BarcodeDetector({ formats: ['qr_code'] });
+      return function (v) { return d.detect(v).then(function (r) { return r.length ? r[0].rawValue : ''; }); };
+    }).catch(conRespaldo);
+  }
+  function errorCamara(t) { var e = $('#msErr'); if (e) { e.textContent = t; e.hidden = false; } }
+  function abrirEscaner() {
+    apagarCamara(); parar();
+    caja('📷 Escanear receta', '<p class="nota">Apunte la cámara al código QR de su receta. La imagen no se guarda ni sale de su teléfono.</p><video id="msCam" class="ms-cam" playsinline muted autoplay></video><p class="eErr" id="msErr" hidden></p>'
+      + '<button type="button" class="btn2" data-pegar>📋 Pegar el enlace</button><button type="button" class="btn2" data-cerrar>Cancelar</button>');
+    var f = $('#msFlota'); if (f) f.style.display = 'none';
+    var yo = camara = { flujo: null, t: 0 }, video = $('#msCam');
+    function vigente() { return camara === yo && video.isConnected && !$('#ms').hidden && !document.hidden; }
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } } }).then(function (flujo) {
+      if (!vigente()) { flujo.getTracks().forEach(function (t) { t.stop(); }); if (camara === yo) apagarCamara(); return; }
+      yo.flujo = flujo; video.srcObject = flujo; var p = video.play(); if (p && p.catch) p.catch(function () {});
+      return crearLector().then(function (leerQr) {
+        (function mirar() {
+          if (!vigente()) { if (camara === yo) { var oculto = document.hidden && video.isConnected; apagarCamara(); if (oculto) cerrar(); } return; }
+          var sigue = function () { if (camara === yo) yo.t = setTimeout(mirar, 250); };
+          if (video.readyState < 2 || !video.videoWidth) return sigue();
+          leerQr(video).then(function (texto) {
+            if (camara !== yo || !vigente()) return sigue();
+            var m = /segura=([A-Za-z0-9_-]+)(?:\.(\d{6}))?/.exec(texto || '');
+            if (!m) { if (texto) errorCamara('Ese código no es de una receta de Max Salud.'); return sigue(); }
+            apagarCamara(); pendiente = m[1]; clavePend = m[2] || ''; mostrarPendiente();
+          }).catch(sigue);
+        })();
+      });
+    }).catch(function (e) {
+      if (camara !== yo) return; apagarCamara(); var n = e && e.name;
+      errorCamara(n === 'NotAllowedError' || n === 'SecurityError' ? 'No tengo permiso para usar la cámara. Permítala en los ajustes del navegador, o pegue el enlace.'
+        : 'No pude abrir la cámara o el lector. Pegue el enlace que le enviaron.');
+    });
+  }
   function abrirPegar() {
-    caja('📋 Pegar receta', '<form class="form" id="msPeg" autocomplete="off" novalidate><label for="mE">Pegue aquí el enlace que le enviaron</label><input id="mE" inputmode="url"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Ver receta</button></form>');
+    apagarCamara();
+    caja('📋 Pegar receta', '<form class="form" id="msPeg" autocomplete="off" novalidate><label for="mE">Pegue aquí el enlace que le enviaron</label><input id="mE" inputmode="url"><p class="eErr" id="msErr" hidden></p><button class="btn" type="submit">Ver receta</button></form>' + botonEscanear('btn2'));
     $('#msPeg').onsubmit = function (e) { e.preventDefault(); var m = /segura=([A-Za-z0-9_-]+)(?:\.(\d{6}))?/.exec($('#mE').value);
       if (!m) { $('#msErr').textContent = 'Ese texto no es un enlace de receta.'; $('#msErr').hidden = false; return; } pendiente = m[1]; clavePend = m[2] || ''; mostrarPendiente(); };
   }
@@ -1209,6 +1260,7 @@
     
     if (b.hasAttribute('data-escribir')) { escribir(); return; }
     if (b.hasAttribute('data-oir')) { if (contando) parar(); else escucharDia(); return; }
+    if (b.hasAttribute('data-escanear')) { abrirEscaner(); return; }
     if (b.hasAttribute('data-pegar')) { abrirPegar(); return; }
     setTimeout(pintarInicio, 0);
     if (b.id === 'msCerrar' || b.hasAttribute('data-cerrar')) cerrar();
