@@ -131,7 +131,9 @@
     if (!nom) { aviso('Escribe cómo te llamo'); $('#cNom').focus(); return; }
     if (enAjustes) { guardarAjustes({ asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: $('#cLev').value, entra: ent, sale: sal, color: colorSel, voz: generoVoz, whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }); return; }
     if (!$('#cAcepto').checked) { aviso('Para empezar, marque el consentimiento de datos de salud'); return; }
+    if ($('#cCond') && !$('#cCond').checked) { aviso('Para empezar, acepte las condiciones de uso'); return; }
     nuevoUsuario({ nombre: nom, asis: asis, levanta: lev, entra: ent, sale: sal, whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) });
+    if ($('#cCond') && S && S.cfg) { S.cfg.cond = new Date().toISOString().slice(0, 10); guardar(); }
     abrirApp(true);
   };
   /* crea el usuario y deja anotado su consentimiento */
@@ -182,7 +184,7 @@
   function diasRestantes() { return Math.max(0, DIAS_PRUEBA - Math.floor((Date.now() - S.cfg.creado) / 86400000)); }
   function pintarDias() { pintarDias0(); try { $('#tSub').textContent += ' · v' + String(VERSION).replace(/\.0$/, ''); } catch (e) {} } /* 2.0 · versión siempre visible */
   function pintarDias0() {
-    $('#tSub').textContent = 'Su asistente de salud'; return;
+    $('#tSub').textContent = 'Su asistente para recordar la receta'; return;
     if (MUESTRA) { $('#tSub').textContent = 'Tu asistente · Modo prueba'; return; }
     if (MODO === 'drive') { var pend = (S.cola || []).length; $('#tSub').textContent = estadoNube === 'guardando' ? 'Tu asistente · ⏳ Guardando en tu Drive…' : estadoNube === 'sin-internet' ? 'Tu asistente · 📴 Sin internet' + (pend ? ' · se guarda al volver' : '') : estadoNube === 'error' ? 'Tu asistente · ⚠️ No pude guardar' + (pend ? ' (' + pend + ' pendiente' + (pend > 1 ? 's' : '') + ')' : '') + ' · reintento solo' : estadoNube === 'clave' ? 'Tu asistente · 🔑 Escribe tu clave' : (S.cola || []).some(function (x) { return !N.enviable(S, x); }) ? 'Tu asistente · ⚠️ Actualiza tu asistente (lo nuevo espera en este teléfono)' : 'Tu asistente · ☁️ En tu Google Drive'; return; }
     var d = diasRestantes(); $('#tSub').textContent = d > 1 ? 'Tu asistente · Prueba: quedan ' + d + ' días' : d === 1 ? 'Tu asistente · Prueba: último día' : 'Tu prueba terminó'; }
@@ -1390,12 +1392,12 @@
     var c = S.cfg; enAjustes = true;
     $('#cAsis').value = c.asis || 'Max'; $('#cNom').value = c.nombre || ''; $('#cLev').value = c.levanta || ''; $('#cEnt').value = c.entra || ''; $('#cSal').value = c.sale || ''; $('#cWa').value = c.whatsapp || '';
     colorSel = c.color || '#1f2a44'; generoVoz = c.voz === 'no' ? 'no' : (c.voz === 'mujer' ? 'mujer' : 'hombre'); pintarCreador();
-    $('#cAcepto').closest('label').hidden = true; $('#cGuardar').textContent = 'Guardar cambios ✔'; $('#cCancelar').hidden = false;
+    $('#cAcepto').closest('label').hidden = true; if ($('#cCond')) $('#cCond').closest('label').hidden = true; $('#cGuardar').textContent = 'Guardar cambios ✔'; $('#cCancelar').hidden = false;
     $('#crearTit').textContent = 'Tus datos y tu rutina'; $('#crearSub').textContent = MODO === 'drive' ? 'Se guarda en tu Google Drive' : 'Se guarda en este teléfono';
     $('#app').hidden = true; $('#crear').hidden = false; window.scrollTo(0, 0);
   }
   function cerrarAjustes() {
-    enAjustes = false; $('#cAcepto').closest('label').hidden = false; $('#cGuardar').textContent = 'Empezar ✨'; $('#cCancelar').hidden = true;
+    enAjustes = false; $('#cAcepto').closest('label').hidden = false; if ($('#cCond')) $('#cCond').closest('label').hidden = false; $('#cGuardar').textContent = 'Empezar ✨'; $('#cCancelar').hidden = true;
     $('#crearTit').textContent = 'Crea tu asistente'; $('#crearSub').textContent = 'Prueba gratis 3 días · sin tarjeta';
     $('#crear').hidden = true; $('#app').hidden = false;
   }

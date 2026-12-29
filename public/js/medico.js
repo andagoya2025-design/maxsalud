@@ -35,6 +35,7 @@
     var pac = $('#pac').value.trim(); if (pac !== rpac) { rpac = pac; rid = 'r' + Date.now().toString(36) + window.MaxCandado.codigo(); }
     var fin = new Date(); fin.setDate(fin.getDate() + DIAS_ENLACE);
     var receta = { v: 1, tipo: 'receta-inteligente', id: rid, vence: F.iso(fin), paciente: pac, medico: $('#med').value.trim(), consultorio: $('#cons').value.trim(), fecha: hoy, meds: meds };
+    var mt = $('#mtel').value.replace(/\D/g, ''); if (mt) receta.tel = mt;
     var cod = b64(JSON.stringify(receta));
     var x = meds.length ? window.MaxSalud.leerReceta(cod) : { error: 'Agrega al menos una medicina.' };
     var error = falta || x.error || '';

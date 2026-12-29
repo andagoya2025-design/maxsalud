@@ -151,3 +151,11 @@ body.ms-abierto #msToque{display:none}
 #msFlota #msGlobo.claro{position:relative;background:rgba(255,255,255,.97);color:#24403c;border:1px solid #dbe9e7;border-radius:14px;margin-bottom:8px;padding:9px 12px 9px 25px;font-size:13px;font-weight:500;line-height:1.35;max-width:240px;box-shadow:0 3px 14px rgba(12,74,78,.12)}
 #msFlota #msGlobo.claro::before{content:"";position:absolute;left:11px;top:14px;width:7px;height:7px;border-radius:50%;background:#d97706}
 #msFlota #msGlobo.claro[hidden]{display:none}
+
+/* 1.26.0 */
+.ms-med{display:block;box-sizing:border-box;text-align:center;text-decoration:none;padding:13px;margin:8px 0;border-radius:999px}
+.ms-urg{font-size:19px;font-weight:700;line-height:1.4;margin:6px 0}.ms-urg b{font-size:30px;color:#a3261b}
+.ms-cond2{font-size:14px;line-height:1.45;margin:10px 0;text-align:left}.ms-cond2 ul{margin:6px 0;padding-left:18px}
+#cCond+span,#cAcepto+span{font-size:13.5px}
+body.ms-abierto #app>#msFlota{right:6px;left:auto;flex-direction:row}
+@media(max-width:359px),(max-height:700px){body:not(.ms-abierto) #app>#msFlota #msGlobo{position:fixed;top:84px;left:12px;right:12px;max-width:none;margin:0}}
