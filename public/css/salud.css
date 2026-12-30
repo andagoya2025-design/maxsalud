@@ -160,3 +160,8 @@ body.ms-abierto #msToque{display:none}
 body.ms-abierto #app>#msFlota{right:6px;left:auto;flex-direction:row}
 @media(max-width:359px),(max-height:700px){body:not(.ms-abierto) #app>#msFlota #msGlobo{position:fixed;top:84px;left:12px;right:12px;max-width:none;margin:0}}
 .ms-cam{display:block;width:100%;height:min(46vh,340px);object-fit:cover;border-radius:16px;background:#000;margin:6px 0}
+
+/* 1.28.0 · horas en palabras */
+.ms-rec{padding:0;list-style-position:inside}.ms-rec li{background:#fff;border:1px solid #d5e8e2;border-radius:14px;padding:12px 14px}
+.ms-rec .ms-veces{margin-top:8px}.ms-rec .ms-cuando{font-size:16px;font-weight:700;color:#0b5c4d;line-height:1.6}
+.ms-hoy li b small{display:block;font-size:12px;font-weight:600;line-height:1.1;color:inherit}.ms-hoy li b{border-radius:14px;min-width:62px}

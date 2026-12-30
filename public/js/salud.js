@@ -102,7 +102,19 @@
   function caja(titulo, html) { $('#msTit').textContent = titulo; $('#msCuerpo').innerHTML = html; $('#ms').hidden = false; $('#ms .d3caja').scrollTop = 0; }
   function cerrar() { $('#ms').hidden = true; }
   function diaBonito(d) { var a = d.split('-'); return +a[2] + ' de ' + F.MESES[a[1] - 1]; }
-  function horario(m) { return (m.cada ? 'cada ' + m.cada + ' h' + (m.inicio ? ' · primera: ' + m.inicio : '') : m.horas.join(' · ')) + ' · desde el ' + diaBonito(m.desde) + (m.dias ? ' · ' + m.dias + (m.dias === 1 ? ' día' : ' días') + (sinFreno('v126') || m.dias === 1 ? '' : ', hasta el ' + diaBonito(F.iso(fechaFin(m)))) : ' · sin fecha final'); }
+  /* ---------- 1.28.0 · las horas en palabras para el paciente («8:00 de la noche», no «20:00»). Freno: maxsalud_sin_v128 ---------- */
+  function partesHora(h) { var H_ = +h.slice(0, 2); return [((H_ % 12) || 12) + ':' + h.slice(3, 5), H_ === 12 ? 'del mediodía' : H_ === 0 || H_ >= 19 ? 'de la noche' : H_ < 6 ? 'de la madrugada' : H_ < 12 ? 'de la mañana' : 'de la tarde']; }
+  function horaClara(h) { return sinFreno('v128') ? h : partesHora(h).join(' '); }
+  function aLaClara(h) { return (sinFreno('v128') || (+h.slice(0, 2) % 12) !== 1 ? 'a las ' : 'a la ') + horaClara(h); }
+  function horaLista(h) { if (sinFreno('v128')) return h; var p = partesHora(h); return p[0] + '<small>' + p[1].replace(/^del? (la )?/, '') + '</small>'; }
+  function vecesAlDia(m) { return m.cada ? 'Cada ' + m.cada + ' horas' : m.horas.length === 1 ? '1 vez al día' : m.horas.length + ' veces al día'; }
+  function periodo(m) { var d = diaBonito(m.desde); return !m.dias ? 'Desde el ' + d + ' · sin fecha final' : m.dias === 1 ? 'Solo el ' + d + ' (1 día)' : 'Del ' + d + ' al ' + diaBonito(F.iso(fechaFin(m))) + ' (' + m.dias + ' días)'; }
+  function horarioCaja(m) {
+    if (sinFreno('v128')) return '<span>' + esc(horario(m)) + '</span>';
+    var hs = m.cada ? (m.inicio ? [m.inicio] : []) : m.horas;
+    return '<span class="ms-veces">' + esc(vecesAlDia(m) + (m.cada && m.inicio ? ', la primera:' : '')) + '</span>' + hs.map(function (h) { var i = +h.slice(0, 2); return '<span class="ms-cuando">' + (i >= 6 && i < 12 ? '🌅' : i >= 12 && i < 19 ? '☀️' : '🌙') + ' ' + esc(horaClara(h)) + '</span>'; }).join('') + '<span>' + esc(periodo(m)) + '</span>';
+  }
+  function horario(m) { if (!sinFreno('v128')) return vecesAlDia(m) + (m.cada ? (m.inicio ? ', la primera ' + aLaClara(m.inicio) : '') : ': ' + m.horas.map(horaClara).join(' y ')) + ' · ' + periodo(m).replace(/^./, function (c) { return c.toLowerCase(); }); return (m.cada ? 'cada ' + m.cada + ' h' + (m.inicio ? ' · primera: ' + m.inicio : '') : m.horas.join(' · ')) + ' · desde el ' + diaBonito(m.desde) + (m.dias ? ' · ' + m.dias + (m.dias === 1 ? ' día' : ' días') + (sinFreno('v126') || m.dias === 1 ? '' : ', hasta el ' + diaBonito(F.iso(fechaFin(m)))) : ' · sin fecha final'); }
   function nueva(S, m) { m.id = 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); S.meds = S.meds || []; m.creada = Date.now(); S.meds.push(m); return m; }
 
   /* la receta completa para compararla con el papel y guardarla en PDF (es una copia, no la firmada) */
@@ -110,7 +122,7 @@
     var S = H.S(), L = S.meds || [], o = {}; L.forEach(function (m) { if (m.origen) o = m.origen; });
     var datos = [o.paciente && ['Paciente', o.paciente], o.medico && ['Médico', o.medico], o.consultorio && ['Consultorio', o.consultorio], o.fecha && ['Fecha', diaBonito(o.fecha)]].filter(Boolean);
     caja('📄 Mi receta', (L.length ? (datos.length ? '<dl class="ms-datos">' + datos.map(function (d) { return '<dt>' + d[0] + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join('') + '</dl>' : '')
-      + '<ol class="ms-rec">' + L.map(function (m) { return '<li><b>' + esc(m.nombre) + '</b><span>' + esc([m.dosis, m.via].filter(Boolean).join(' · ')) + '</span><span>' + esc(horario(m)) + '</span>' + (m.ind ? '<span>' + esc(m.ind) + '</span>' : '') + (m.origen ? '' : '<span><i>Anotada por usted</i></span>') + '</li>'; }).join('') + '</ol>'
+      + '<ol class="ms-rec">' + L.map(function (m) { return '<li><b>' + esc(m.nombre) + '</b><span>' + esc([m.dosis, m.via].filter(Boolean).join(' · ')) + '</span>' + horarioCaja(m) + (m.ind ? '<span>' + esc(m.ind) + '</span>' : '') + (m.origen ? '' : '<span><i>Anotada por usted</i></span>') + '</li>'; }).join('') + '</ol>'
       + '<p class="nota">Copia para su control. No es la receta firmada: compárela con la de su médico.</p><button type="button" class="btn ms-nop" data-pdf>⬇️ Guardar copia en PDF</button>'
       : '<p class="nota">Todavía no tiene receta. Abra el enlace que le envió su médico.</p>')
       + (S.anterior && S.anterior.length ? '<button type="button" class="btn2 ms-nop" data-recuperar>↩️ Recuperar las medicinas anteriores</button>' : '')
@@ -218,18 +230,18 @@
     if (!hay) h += '<div class="ms-toca"><h2>Aún no tiene receta</h2><p>Abra el enlace que le envió su médico o escanee su código QR con la cámara.</p></div>';
     else if (debe.length) {
       var tarde = debe.filter(function (x) { return min(hm) - min(x.hora) > 60; }), ya = debe.filter(function (x) { return tarde.indexOf(x) < 0; }), opc = tarde.filter(function (x) { return siNec(x.m); }); tarde = tarde.filter(function (x) { return !siNec(x.m); });
-      h += ya.map(function (x) { return '<div class="ms-toca ya"><small>⏰ Es hora · ' + x.hora + '</small><h2>' + esc(linea(x.m)) + '</h2>' + (x.m.ind ? '<p>' + esc(x.m.ind) + '</p>' : '') + tomarBoton(x, '✅ Listo') + '<button type="button" class="btn2" data-luego="' + esc(x.r.id) + '">' + (pospuesta(x) ? '⏰ Le vuelvo a avisar a las ' + hmDe(min(hm) + Math.ceil((pospuesta(x) - ahora.getTime()) / 60000)) : '⏰ Recordarme en 10 minutos') + '</button></div>'; }).join('');
-      if (tarde.length) h += '<div class="ms-toca ms-atras"><h2>' + (tarde.length === 1 ? 'Tiene 1 dosis pendiente' : 'Tiene ' + tarde.length + ' dosis pendientes') + '</h2>' + tarde.map(function (x) { return '<div class="ms-fila"><span><b>' + x.hora + '</b> ' + esc(linea(x.m)) + '</span>' + tomarBoton(x, 'Listo') + '</div>'; }).join('') + (tarde.length > 1 ? '<button type="button" class="btn" data-todas="' + esc(tarde.map(function (x) { return x.r.id; }).join(' ')) + '">✅ Ya cumplí todas</button>' : '') + '<p>Si no sabe qué hacer con una dosis atrasada, pregunte a su médico.</p></div>';
-      if (opc.length) h += '<div class="ms-toca"><h2>Solo si la necesita</h2>' + opc.map(function (x) { return '<div class="ms-fila"><span><b>' + x.hora + '</b> ' + esc(linea(x.m)) + '<br>' + esc(x.m.ind) + '</span>' + tomarBoton(x, 'Listo') + '</div>'; }).join('') + '<p>Márquela solo si la usó.</p></div>';
+      h += ya.map(function (x) { return '<div class="ms-toca ya"><small>⏰ Es hora · ' + horaClara(x.hora) + '</small><h2>' + esc(linea(x.m)) + '</h2>' + (x.m.ind ? '<p>' + esc(x.m.ind) + '</p>' : '') + tomarBoton(x, '✅ Listo') + '<button type="button" class="btn2" data-luego="' + esc(x.r.id) + '">' + (pospuesta(x) ? '⏰ Le vuelvo a avisar ' + aLaClara(hmDe(min(hm) + Math.ceil((pospuesta(x) - ahora.getTime()) / 60000))) : '⏰ Recordarme en 10 minutos') + '</button></div>'; }).join('');
+      if (tarde.length) h += '<div class="ms-toca ms-atras"><h2>' + (tarde.length === 1 ? 'Tiene 1 dosis pendiente' : 'Tiene ' + tarde.length + ' dosis pendientes') + '</h2>' + tarde.map(function (x) { return '<div class="ms-fila"><span><b>' + horaClara(x.hora) + '</b> · ' + esc(linea(x.m)) + '</span>' + tomarBoton(x, 'Listo') + '</div>'; }).join('') + (tarde.length > 1 ? '<button type="button" class="btn" data-todas="' + esc(tarde.map(function (x) { return x.r.id; }).join(' ')) + '">✅ Ya cumplí todas</button>' : '') + '<p>Si no sabe qué hacer con una dosis atrasada, pregunte a su médico.</p></div>';
+      if (opc.length) h += '<div class="ms-toca"><h2>Solo si la necesita</h2>' + opc.map(function (x) { return '<div class="ms-fila"><span><b>' + horaClara(x.hora) + '</b> · ' + esc(linea(x.m)) + '<br>' + esc(x.m.ind) + '</span>' + tomarBoton(x, 'Listo') + '</div>'; }).join('') + '<p>Márquela solo si la usó.</p></div>';
     }
-    else if (sig) h += '<div class="ms-toca"><small>Próxima dosis</small><h2><span class="ms-hora">' + sig.hora + '</span> ' + esc(linea(sig.m)) + '</h2>' + (sig.m.ind ? '<p>' + esc(sig.m.ind) + '</p>' : '') + '</div>';
+    else if (sig) h += '<div class="ms-toca"><small>Próxima dosis</small><h2><span class="ms-hora">' + horaClara(sig.hora) + '</span> · ' + esc(linea(sig.m)) + '</h2>' + (sig.m.ind ? '<p>' + esc(sig.m.ind) + '</p>' : '') + '</div>';
     else if (finTrat(S)) { var mf = msgFin(finTrat(S)); h += '<div class="ms-toca"><h2>' + esc(mf[0]) + '</h2><p>' + esc(mf[1]) + '</p>' + botonesMedico(true) + '</div>'; }
     else { var man = new Date(ahora); man.setDate(man.getDate() + 1); var p = vigentes(S, man)[0];
-      h += '<div class="ms-toca"><h2>Por hoy no tiene más dosis</h2>' + (p ? '<p>Mañana a las <b>' + p.hora + '</b>: ' + esc(linea(p.m)) + '</p>' : '') + '</div>'; }
+      h += '<div class="ms-toca"><h2>Por hoy no tiene más dosis</h2>' + (p ? '<p>Mañana <b>' + aLaClara(p.hora) + '</b>: ' + esc(linea(p.m)) + '</p>' : '') + '</div>'; }
     [['🌅 Mañana', '00:00', '12:00'], ['☀️ Tarde', '12:00', '19:00'], ['🌙 Noche', '19:00', '24:00']].forEach(function (f) {
       var T = L.filter(function (x) { return x.hora >= f[1] && x.hora < f[2]; }); if (!T.length) return;
       h += '<h3>' + f[0] + '</h3><ul class="ms-hoy">' + T.map(function (x) { var est = x.r.tomada ? '✅ Cumplida' : x.hora <= hm ? (siNec(x.m) ? '🕒 Solo si la necesita' : '⚠️ Pendiente') : '🕒 Programada';
-        return '<li class="' + (x.r.tomada ? 'ok' : '') + '"><b>' + x.hora + '</b><span><strong>' + esc(linea(x.m)) + '</strong>' + (x.m.ind ? '<small>' + esc(x.m.ind) + '</small>' : '') + '<small>' + est + '</small></span></li>'; }).join('') + '</ul>';
+        return '<li class="' + (x.r.tomada ? 'ok' : '') + '"><b>' + horaLista(x.hora) + '</b><span><strong>' + esc(linea(x.m)) + '</strong>' + (x.m.ind ? '<small>' + esc(x.m.ind) + '</small>' : '') + '<small>' + est + '</small></span></li>'; }).join('') + '</ul>';
     });
     if (!hay) h += botonEscanear('btn') + '<button type="button" class="btn" data-pegar>📋 Pegar enlace de receta</button><button type="button" class="btn2" data-nueva>✍️ Anotar una medicina</button>';
     h += '<p class="ms-pie">Asistente automático, no una persona. No reemplaza a su médico.</p>';
