@@ -686,14 +686,30 @@
     for (var i = 2; i < m.horas.length; i++) if (min(m.horas[i]) - min(m.horas[i - 1]) !== d) return horasTxt(m);
     return d > 0 && d % 60 === 0 ? 'cada ' + (CUANTAS[d / 60] || d / 60) + ' horas, desde ' + decirHora(m.horas[0]) + ' hasta ' + decirHora(m.horas[m.horas.length - 1]) : horasTxt(m); }
   function vecesTxt(m) { if (m.cada) return 'cada ' + m.cada + ' horas'; var k = m.horas.length; return m.dias === 1 && k === 1 ? 'una sola dosis' : k === 1 ? 'una vez al día' : (CUANTAS[k] || k) + ' veces al día'; }
+  /* 1.29.0 · otras formas de decir lo mismo: se traducen a frases que Max Salud ya entiende. Freno maxsalud_sin_v129 */
+  var CHICOS = [[/\bcremita(s)?\b/g, 'crema$1'], [/\bpastillita(s)?\b/g, 'pastilla$1'], [/\bovulito(s)?\b/g, 'ovulo$1'], [/\bcapsulita(s)?\b/g, 'capsula$1'], [/\btabletita(s)?\b/g, 'tableta$1'],
+    [/\bgotita(s)?\b/g, 'gota$1'], [/\bjarabito\b/g, 'jarabe'], [/\bpomadita\b/g, 'pomada'], [/\bmedicinita(s)?\b/g, 'medicina$1']];
+  function otrasFormas(n) { if (sinFreno('v129')) return n;
+    CHICOS.forEach(function (a) { n = n.replace(a[0], a[1]); });
+    var c = n.replace(/\bpor favor\b/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^(repita|repitame|repitalo|repitamelo|repite|repiteme|repitemelo|(me )?(puede|puedes|podria) repetir(me|lo|melo)?)( otra vez| de nuevo)?$/.test(c)) return 'repite';
+    if (/^(aun no|todavia no todavia)$/.test(c)) return 'todavia no';
+    var LUEGO = '(mas tarde|despues|luego|en un rato|en un ratito|al rato|de aqui a un rato)';
+    if (new RegExp('^((ahorita|ahora)( mismo)? no( puedo)? )?(avise|aviseme|avisame|recuerde|recuerdeme|recuerdame|(vuelva|vuelve) a (avisar(me)?|recordar(me)?)) ' + LUEGO + '$').test(c) || new RegExp('^(ahorita|ahora)( mismo)? no puedo ' + LUEGO + '$').test(c)) return 'ahora no puedo';
+    if (/^(y )?que (fue lo que )?(me )?(mando|receto|dejo|indico)( a tomar)? (la doctora|el doctor|la medica|el medico|mi doctora|mi doctor|mi medico)$|^(y )?que (fue lo que )?me (mandaron|recetaron)( a tomar)?$/.test(c)) return 'leeme la receta';
+    n = n.replace(/\bhasta que (dia|fecha)\b/g, 'hasta cuando').replace(/^(y )?que (dia|fecha) (termino|acabo)\b/, 'cuando $3');
+    n = n.replace(/\bme (esta|estan) picando\b/g, 'me pica').replace(/\bme (esta|estan) ardiendo\b/g, 'me arde').replace(/\bme (esta|estan) doliendo\b/g, 'me duele');
+    return n;
+  }
   function entender(texto) { var o = entender0(texto); horaReal = '';
     if (!sinFreno('v126') && o && o.p) { if (o.p.some(function (t) { return /^¿Es algo fuerte o que empezó de golpe/.test(t); })) { o.p = [o.p[0], 'Yo no puedo evaluarlo: hable hoy con su médico.', 'Si es fuerte o empezó de golpe, llame al 911.']; o.med = true; }
       else if (o.p.some(function (t) { return /dosis de más|una que no era|Antes de tomar otra/.test(t); })) o.med = true; } try { if (!(o && o.fin && !o.urg && !sinFreno('v120') && /^(Con gusto|Hasta)/.test(o.p[0])) && !sinFreno('repetir') && o && o.p && o.p.length && !(o.no && !sinFreno('v118')) && !/^(repite|repiteme|repitelo|repitela|otra vez|dime otra vez|mas despacio|dilo|como dijiste|que dijiste|que dijo|perdon|disculpa|no te escuche|no te oi|mande|eh$)/.test(limpiar(texto))) ultimaResp = o.p; } catch (e) {} return o; }
   function entender0(texto) {
-    var n = unirNombres(limpiar(texto)), S = H.S(), meds = nombrada(n), L = hoyL(), ya = horaYa(), debe = L.filter(function (x) { return !x.r.tomada && x.hora <= ya; }), antes = foco, eraCual = esperaCual;
+    var n = unirNombres(otrasFormas(limpiar(texto))), S = H.S(), meds = nombrada(n), L = hoyL(), ya = horaYa(), debe = L.filter(function (x) { return !x.r.tomada && x.hora <= ya; }), antes = foco, eraCual = esperaCual;
     function r(p, fin) { return { p: p, fin: !!fin }; }
     esperaCual = false; horaReal = '';
     if (!sinFreno('dosisatras') && /\bque dosis\b.*\b(atras\w*|pendient\w*|falt\w*|sin marcar|olvid\w*)\b/.test(n)) n = 'que me falta';
+    if (!sinFreno('v129') && /^(ayudeme|ayudame|ayudenme|necesito ayuda|necesito que me ayude)$/.test(n.replace(/\bpor favor\b/g, ' ').replace(/\s+/g, ' ').trim())) return r(['Dígame, ¿qué le pasa?', 'Puedo decirle qué le toca y a qué hora.', 'Si es una urgencia, llame al 911.']);
     /* 1.18.2 · mismas ideas dichas de otra forma */
     if (!sinFreno('v1182')) {
       n = n.replace(/\bremedios?\b/g, 'medicinas');
