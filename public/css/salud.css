@@ -24,7 +24,7 @@ body{background:#e8f1f0}
 .ms-hora{color:#0f6b62;font-weight:800}
 .ms-hoy{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .ms-hoy li{display:flex;gap:10px;background:#fff;border:1px solid #cfe5e1;border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}.ms-hoy li span{min-width:0}.ms-hoy li.ok{opacity:.55}
-.ms-pie{font-size:12px;color:#4d6664;text-align:center;margin:4px 0}
+.ms-pie{font-size:13px;color:#4d6664;text-align:center;margin:4px 0}
 /* 1.2 · diseño y Max flotante */
 #app>#msFlota{display:flex;flex-direction:row}
 #app{background:linear-gradient(180deg,#e3f4f1 0,#f6fbfa 340px)}
@@ -91,7 +91,7 @@ body{background:#e8f1f0}
 .ms-911{display:block;box-sizing:border-box;text-align:center;text-decoration:none;padding:14px;margin:8px 0;border-radius:999px}
 @media print{body.ms-imprime>*:not(#ms){display:none!important}body.ms-imprime #ms{position:static!important;background:#fff!important;display:block!important}body.ms-imprime #ms .d3caja{max-height:none!important;overflow:visible!important;box-shadow:none!important}body.ms-imprime .ms-nop,body.ms-imprime #msCerrar{display:none!important}}
 #ms{z-index:50}
-@media (max-width:359px){#msNav{padding-left:0;padding-right:0}#msNav button{font-size:11.5px;letter-spacing:-.2px}}
+@media (max-width:359px){#msNav{padding-left:0;padding-right:0}#msNav button{font-size:13px;letter-spacing:-.2px}}
 /* 1.8 · Max movible; el estado va pequeño debajo de él, sin barra que tape */
 #msCol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;pointer-events:none}
 #msMax{touch-action:none;pointer-events:auto}
@@ -100,9 +100,9 @@ body{background:#e8f1f0}
 @media(min-width:620px){#app>#msFlota{right:calc(50% - 300px)}#app>#msFlota.izq{right:auto;left:calc(50% - 300px)}}
 #msFlota.izq #msGlobo{border-radius:18px 18px 18px 4px}
 #msGlobo{max-width:200px;font-size:13px;max-height:130px;overflow:auto}
-#msCol #msEstado{position:static;pointer-events:auto;flex-direction:column;justify-content:center;gap:4px;width:112px;margin:0;padding:6px;border-radius:14px;font-size:12px;line-height:1.25;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
+#msCol #msEstado{position:static;pointer-events:auto;flex-direction:column;justify-content:center;gap:4px;width:112px;margin:0;padding:6px;border-radius:14px;font-size:13px;line-height:1.25;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
 #msCol #msEstado[hidden]{display:none}
-#msCol #msEstado button{width:100%;min-height:40px;padding:6px;font-size:12px}
+#msCol #msEstado button{width:100%;min-height:40px;padding:6px;font-size:13px}
 body.ms-abierto #app>#msFlota{top:6px;bottom:auto!important;left:6px;right:auto;z-index:55;flex-direction:row-reverse}
 body.ms-abierto #msMax{width:40px;height:86px;animation:none}
 body.ms-abierto #msGlobo{display:none}
@@ -118,7 +118,7 @@ body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
 @keyframes msOye{50%{outline-offset:7px}}
 @media (prefers-reduced-motion:reduce){#msMax.oye{animation:none}}
 
-#ms .ms-cond{font-size:12px;line-height:1.45;text-align:center}
+#ms .ms-cond{font-size:13px;line-height:1.45;text-align:center}
 /* 1.21.0 · letra más grande para leer sin esfuerzo */
 .ms-toca small{font-size:15px}.ms-hoy li small{font-size:15px}.ms-toca .ms-fila .btn{font-size:15px}.ms-pie{font-size:14px}.ms-inicio h3{font-size:16px}.ms-hero p{font-size:15px}
 
@@ -129,7 +129,7 @@ body.ms-abierto #ms .d3caja{max-height:calc(100vh - 104px)}
 #msMax.pausa{outline:2px solid #3b82c4;outline-offset:2px;background:rgba(59,130,196,.08);animation:msFlota 3.2s ease-in-out infinite,msRespira 3s ease-in-out infinite}
 #msMax.pausa .ms-micp{display:flex}
 @keyframes msRespira{0%,100%{box-shadow:0 0 0 3px rgba(59,130,196,.08)}50%{box-shadow:0 0 0 10px rgba(59,130,196,.18)}}
-#msToque{pointer-events:auto;border:0;border-radius:999px;background:#2f6fae;color:#fff;font:700 12px/1 inherit;font-family:inherit;padding:7px 11px;margin-top:4px;cursor:pointer}
+#msToque{pointer-events:auto;border:0;border-radius:999px;background:#2f6fae;color:#fff;font:700 13px/1 inherit;font-family:inherit;padding:7px 11px;margin-top:4px;cursor:pointer}
 #msToque[hidden]{display:none}
 #msMax.pausa .pj .p-brazo{animation:msSenas 7s ease-in-out infinite}
 @keyframes msSenas{0%,60%,100%{transform:rotate(0)}66%,78%{transform:rotate(-16deg)}72%,84%{transform:rotate(10deg)}90%{transform:rotate(0)}}
@@ -164,4 +164,7 @@ body.ms-abierto #app>#msFlota{right:6px;left:auto;flex-direction:row}
 /* 1.28.0 · horas en palabras */
 .ms-rec{padding:0;list-style-position:inside}.ms-rec li{background:#fff;border:1px solid #d5e8e2;border-radius:14px;padding:12px 14px}
 .ms-rec .ms-veces{margin-top:8px}.ms-rec .ms-cuando{font-size:16px;font-weight:700;color:#0b5c4d;line-height:1.6}
-.ms-hoy li b small{display:block;font-size:12px;font-weight:600;line-height:1.1;color:inherit}.ms-hoy li b{border-radius:14px;min-width:62px}
+.ms-hoy li b small{display:block;font-size:13px;font-weight:600;line-height:1.1;color:inherit}.ms-hoy li b{border-radius:14px;min-width:62px}
+
+/* 1.32.0 · letra de 13 o más */
+.top small,.ms-hoy li b small,#ms .peq,.ms-lista small{font-size:13px}
